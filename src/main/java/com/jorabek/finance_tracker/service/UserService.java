@@ -17,21 +17,10 @@ public class UserService {
     }
 
     public void registerUser(User user) {
-        System.out.println("Processing registration for user: " + user.getUsername());
-
-        // NoOpPasswordEncoder is used in SecurityConfig, so encode() returns the plain
-        // password.
-        String rawPassword = user.getPassword();
-        String encodedPassword = passwordEncoder.encode(rawPassword);
-
-        System.out.println("Raw password: " + rawPassword);
-        System.out.println("Encoded password (should be same if NoOp): " + encodedPassword);
-
+        String encodedPassword = passwordEncoder.encode(user.getPassword());
         user.setPassword(encodedPassword);
         user.setRole("ROLE_USER");
         userRepository.save(user);
-
-        System.out.println("User successfully saved: " + user.getUsername());
     }
 
     public boolean isUsernameTaken(String username) {

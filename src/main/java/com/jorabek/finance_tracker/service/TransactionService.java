@@ -36,7 +36,7 @@ public class TransactionService {
     // Barcha tranzaksiyalarni olish (User va Sorting bilan)
     public List<Transaction> getAllTransactions(String sortBy, String direction) {
         com.jorabek.finance_tracker.entity.User user = getCurrentUser();
-        if (sortBy == null || sortBy.isEmpty()) {
+        if (sortBy == null || sortBy.isEmpty() || !java.util.Set.of("date", "category", "description", "amount", "type").contains(sortBy)) {
             return transactionRepository.findAllByUserOrderByDateDesc(user);
         }
 
@@ -57,20 +57,26 @@ public class TransactionService {
 
     // ID bo'yicha tranzaksiyani topish
     public Optional<Transaction> getTransactionById(Long id) {
-        // Security check could be added here to ensure transaction belongs to user
-        return transactionRepository.findById(id);
+        com.jorabek.finance_tracker.entity.User currentUser = getCurrentUser();
+        return transactionRepository.findById(id)
+                .filter(t -> t.getUser() != null && t.getUser().getId().equals(currentUser.getId()));
     }
 
     // Yangi tranzaksiya qo'shish
     public Transaction saveTransaction(Transaction transaction) {
+        if (transaction.getDate() == null) {
+            transaction.setDate(java.time.LocalDate.now());
+        }
         transaction.setUser(getCurrentUser());
         return transactionRepository.save(transaction);
     }
 
     // Tranzaksiyani o'chirish
     public void deleteTransaction(Long id) {
-        // Should ideally check ownership
-        transactionRepository.deleteById(id);
+        com.jorabek.finance_tracker.entity.User currentUser = getCurrentUser();
+        transactionRepository.findById(id)
+                .filter(t -> t.getUser() != null && t.getUser().getId().equals(currentUser.getId()))
+                .ifPresent(transactionRepository::delete);
     }
 
     // Umumiy daromadni hisoblash
@@ -213,7 +219,10 @@ public class TransactionService {
     }
 
     public void deleteCategoryLimit(Long id) {
-        categoryLimitRepository.deleteById(id);
+        com.jorabek.finance_tracker.entity.User currentUser = getCurrentUser();
+        categoryLimitRepository.findById(id)
+                .filter(l -> l.getUser() != null && l.getUser().getId().equals(currentUser.getId()))
+                .ifPresent(categoryLimitRepository::delete);
     }
 
     public List<com.jorabek.finance_tracker.dto.BudgetStatusDTO> getBudgetStatuses() {

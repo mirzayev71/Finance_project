@@ -56,7 +56,10 @@ public class DebtService {
 
     // Qarzni o'chirish
     public void deleteDebt(Long id) {
-        debtRepository.deleteById(id);
+        com.jorabek.finance_tracker.entity.User currentUser = getCurrentUser();
+        debtRepository.findById(id)
+                .filter(d -> d.getUser() != null && d.getUser().getId().equals(currentUser.getId()))
+                .ifPresent(debtRepository::delete);
     }
 
     // To'lanmagan qarzlarni olish
@@ -83,7 +86,9 @@ public class DebtService {
 
     // Qarzni to'lash - avtomatik xarajat tranzaksiyasi yaratadi
     public void payDebt(Long debtId) {
-        Optional<Debt> optionalDebt = debtRepository.findById(debtId);
+        com.jorabek.finance_tracker.entity.User currentUser = getCurrentUser();
+        Optional<Debt> optionalDebt = debtRepository.findById(debtId)
+                .filter(d -> d.getUser() != null && d.getUser().getId().equals(currentUser.getId()));
 
         if (optionalDebt.isPresent()) {
             Debt debt = optionalDebt.get();
