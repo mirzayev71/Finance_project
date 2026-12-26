@@ -26,6 +26,9 @@ public class Debt {
     @Column(nullable = false)
     private String status; // "Unpaid" or "Paid"
 
+    @Column(name = "debt_type")
+    private String debtType; // "TAKEN" (Men qarzdorman) or "GIVEN" (Menga qarzdor)
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
@@ -41,6 +44,7 @@ public class Debt {
         this.loanDate = loanDate;
         this.returnDate = returnDate;
         this.status = status;
+        this.debtType = "TAKEN";
     }
 
     // Getters
@@ -99,6 +103,24 @@ public class Debt {
 
     public void setUser(User user) {
         this.user = user;
+    }
+
+    public String getDebtType() {
+        return debtType;
+    }
+
+    public void setDebtType(String debtType) {
+        this.debtType = debtType;
+    }
+
+    public String getEffectiveDebtType() {
+        return "GIVEN".equalsIgnoreCase(this.debtType) ? "GIVEN" : "TAKEN";
+    }
+
+    public boolean isOverdue() {
+        return "Unpaid".equalsIgnoreCase(this.status)
+                && this.returnDate != null
+                && this.returnDate.isBefore(LocalDate.now(java.time.ZoneId.of("Asia/Tashkent")));
     }
 
     @Override

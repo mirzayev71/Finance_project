@@ -2,10 +2,14 @@ package com.jorabek.finance_tracker.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.jorabek.finance_tracker.entity.CategoryLimit;
+import com.jorabek.finance_tracker.entity.TelegramLinkToken;
 import com.jorabek.finance_tracker.entity.TelegramSession;
 import com.jorabek.finance_tracker.entity.Transaction;
 import com.jorabek.finance_tracker.entity.User;
+import com.jorabek.finance_tracker.repository.CategoryLimitRepository;
 import com.jorabek.finance_tracker.repository.DebtRepository;
+import com.jorabek.finance_tracker.repository.TelegramLinkTokenRepository;
 import com.jorabek.finance_tracker.repository.TelegramSessionRepository;
 import com.jorabek.finance_tracker.repository.TransactionRepository;
 import com.jorabek.finance_tracker.repository.UserRepository;
@@ -14,12 +18,17 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.security.SecureRandom;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
@@ -28,37 +37,95 @@ public class TelegramBotService {
 
     private static final Logger log = LoggerFactory.getLogger(TelegramBotService.class);
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     private final TelegramSessionRepository sessionRepository;
+    private final TelegramLinkTokenRepository linkTokenRepository;
     private final UserRepository userRepository;
     private final TransactionRepository transactionRepository;
     private final DebtRepository debtRepository;
+    private final CategoryLimitRepository categoryLimitRepository;
     private final PasswordEncoder passwordEncoder;
     private final MessageParserService messageParserService;
     private final ObjectMapper objectMapper;
     private final HttpClient httpClient;
     private final String botToken;
+    private final String botUsername;
 
     public TelegramBotService(
             TelegramSessionRepository sessionRepository,
+            TelegramLinkTokenRepository linkTokenRepository,
             UserRepository userRepository,
             TransactionRepository transactionRepository,
             DebtRepository debtRepository,
+            CategoryLimitRepository categoryLimitRepository,
             PasswordEncoder passwordEncoder,
             MessageParserService messageParserService,
             ObjectMapper objectMapper,
-            @Value("${telegram.bot.token:}") String botToken) {
+            @Value("${telegram.bot.token:}") String botToken,
+            @Value("${telegram.bot.username:financeyeta_bot}") String botUsername) {
         this.sessionRepository = sessionRepository;
+        this.linkTokenRepository = linkTokenRepository;
         this.userRepository = userRepository;
         this.transactionRepository = transactionRepository;
         this.debtRepository = debtRepository;
+        this.categoryLimitRepository = categoryLimitRepository;
         this.passwordEncoder = passwordEncoder;
         this.messageParserService = messageParserService;
         this.objectMapper = objectMapper;
         this.botToken = botToken != null ? botToken.trim() : "";
+        this.botUsername = (botUsername != null && !botUsername.isBlank()) ? botUsername.trim() : "financeyeta_bot";
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(15))
                 .build();
+    }
+
+    public String getBotUsername() {
+        return botUsername;
+    }
+
+    public boolean isUserLinked(User user) {
+        if (user == null) return false;
+        return !sessionRepository.findAllByUserAndState(user, TelegramSession.STATE_AUTHENTICATED).isEmpty();
+    }
+
+    @Transactional
+    public String createDeepLinkUrl(User user) {
+        linkTokenRepository.deleteByExpiresAtBefore(LocalDateTime.now());
+        linkTokenRepository.deleteByUser(user);
+        byte[] bytes = new byte[18];
+        SECURE_RANDOM.nextBytes(bytes);
+        String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        linkTokenRepository.save(new TelegramLinkToken(token, user, LocalDateTime.now().plusMinutes(15)));
+        return "https://t.me/" + botUsername + "?start=link_" + token;
+    }
+
+    @Transactional
+    public void unlinkUser(User user) {
+        List<TelegramSession> sessions = sessionRepository.findAllByUserAndState(user, TelegramSession.STATE_AUTHENTICATED);
+        for (TelegramSession s : sessions) {
+            sendMessage(s.getChatId(), "🔌 Telegram bot web panel orqali uzildi. Qayta ulash uchun /start bosing.");
+            sessionRepository.delete(s);
+        }
+    }
+
+    public void notifyBudgetAlert(User user, String category, double spent, double limit, int pct) {
+        if (botToken.isEmpty() || user == null) return;
+        List<TelegramSession> sessions = sessionRepository.findAllByUserAndState(user, TelegramSession.STATE_AUTHENTICATED);
+        if (sessions.isEmpty()) return;
+
+        String header = pct >= 100
+                ? "🚨 *Budjet limiti oshib ketdi!*"
+                : "⚠️ *Budjet limiti ogohlantirishi!*";
+        String msg = header + "\n\n"
+                + "🏷 Kategoriya: *" + escapeMd(category) + "*\n"
+                + "📊 Ishlatildi: *" + pct + "%*\n"
+                + "💸 Sarflangan: *" + formatMoney(spent) + " so'm*\n"
+                + "🎯 Oylik limit: *" + formatMoney(limit) + " so'm*\n\n"
+                + "🌐 https://finance.yeta.uz";
+        for (TelegramSession s : sessions) {
+            sendMessage(s.getChatId(), msg);
+        }
     }
 
     public void handleUpdate(JsonNode update) {
@@ -87,12 +154,14 @@ public class TelegramBotService {
 
         // Handle commands first
         if (text.startsWith("/")) {
-            String cmd = text.split("\\s+")[0].toLowerCase(Locale.ROOT);
+            String[] parts = text.split("\\s+", 2);
+            String cmd = parts[0].toLowerCase(Locale.ROOT);
+            String arg = parts.length > 1 ? parts[1].trim() : "";
             int atIdx = cmd.indexOf('@');
             if (atIdx > 0) cmd = cmd.substring(0, atIdx);
 
             switch (cmd) {
-                case "/start" -> handleStart(chatId);
+                case "/start" -> handleStart(chatId, arg);
                 case "/login" -> startLoginFlow(chatId);
                 case "/logout" -> handleLogout(chatId);
                 case "/balans", "/balance" -> handleBalance(chatId);
@@ -125,7 +194,6 @@ public class TelegramBotService {
         }
 
         if (TelegramSession.STATE_AWAITING_PASSWORD.equals(state)) {
-            // Delete password message from chat immediately for security
             if (messageId != null) {
                 deleteMessage(chatId, messageId);
             }
@@ -136,27 +204,7 @@ public class TelegramBotService {
             String username = session.getPendingUsername();
             Optional<User> optUser = username != null ? userRepository.findByUsername(username) : Optional.empty();
             if (optUser.isPresent() && passwordEncoder.matches(text, optUser.get().getPassword())) {
-                User user = optUser.get();
-                session.setUser(user);
-                session.setPendingUsername(null);
-                session.setState(TelegramSession.STATE_AUTHENTICATED);
-                sessionRepository.save(session);
-
-                String voiceLine = messageParserService.isGeminiEnabled()
-                        ? "\n🎙 Ovozli xabar ham yuborishingiz mumkin — AI o'zi tahlil qilib yozadi!"
-                        : "";
-                sendMessage(chatId,
-                        "✅ Muvaffaqiyatli kirdingiz, *" + escapeMd(user.getUsername()) + "*!\n\n"
-                                + "Endi xarajat yoki tushumlarni oddiy xabar qilib yuboring — avtomatik kategoriya bilan saqlanadi:\n"
-                                + "• `Tushlik 45000`\n"
-                                + "• `Taksi 15 ming`\n"
-                                + "• `Oylik tushdi 5 mln`\n"
-                                + "• `Bozorlik 120 000`"
-                                + voiceLine + "\n\n"
-                                + "📊 /balans — joriy balans\n"
-                                + "🧾 /oxirgi — oxirgi 5 ta yozuv\n"
-                                + "🌐 Web: https://finance.yeta.uz\n"
-                                + "🚪 /logout — chiqish");
+                completeAuth(chatId, session, optUser.get());
             } else {
                 session.setPendingUsername(null);
                 session.setState(TelegramSession.STATE_AWAITING_USERNAME);
@@ -176,13 +224,11 @@ public class TelegramBotService {
             return;
         }
 
-        // Voice or audio message
         if (message.has("voice") || message.has("audio")) {
             handleVoiceOrAudio(chatId, user, message);
             return;
         }
 
-        // Regular text transaction
         if (!text.isEmpty()) {
             handleTransactionText(chatId, user, text);
             return;
@@ -191,7 +237,47 @@ public class TelegramBotService {
         sendMessage(chatId, "Iltimos, xarajat/tushumni matn (yoki ovozli xabar) ko'rinishida yuboring. Masalan: `Tushlik 45000`");
     }
 
-    private void handleStart(Long chatId) {
+    private void completeAuth(Long chatId, TelegramSession session, User user) {
+        session.setUser(user);
+        session.setPendingUsername(null);
+        session.setState(TelegramSession.STATE_AUTHENTICATED);
+        sessionRepository.save(session);
+
+        String voiceLine = messageParserService.isGeminiEnabled()
+                ? "\n🎙 Ovozli xabar ham yuborishingiz mumkin — AI o'zi tahlil qilib yozadi!"
+                : "";
+        sendMessage(chatId,
+                "✅ Muvaffaqiyatli kirdingiz, *" + escapeMd(user.getUsername()) + "*!\n\n"
+                        + "Endi xarajat yoki tushumlarni oddiy xabar qilib yuboring — avtomatik kategoriya bilan saqlanadi:\n"
+                        + "• `Tushlik 45000`\n"
+                        + "• `Taksi 15 ming`\n"
+                        + "• `Oylik tushdi 5 mln`\n"
+                        + "• `Bozorlik 120 000`"
+                        + voiceLine + "\n\n"
+                        + "📊 /balans — joriy balans\n"
+                        + "🧾 /oxirgi — oxirgi 5 ta yozuv\n"
+                        + "🌐 Web: https://finance.yeta.uz\n"
+                        + "🚪 /logout — chiqish");
+    }
+
+    private void handleStart(Long chatId, String arg) {
+        // 1-click Deep Link authentication: /start link_<token>
+        if (arg != null && arg.startsWith("link_")) {
+            String token = arg.substring("link_".length()).trim();
+            Optional<TelegramLinkToken> optToken = linkTokenRepository.findById(token);
+            if (optToken.isPresent() && optToken.get().getExpiresAt().isAfter(LocalDateTime.now())) {
+                User user = optToken.get().getUser();
+                linkTokenRepository.delete(optToken.get());
+                TelegramSession session = sessionRepository.findById(chatId)
+                        .orElse(new TelegramSession(chatId, TelegramSession.STATE_AUTHENTICATED));
+                completeAuth(chatId, session, user);
+                return;
+            } else {
+                sendMessage(chatId, "⏰ Ulash havolasi eskirgan. Saytdan qayta \"Telegram botni ulash\" tugmasini bosing yoki /login orqali kiring.");
+                return;
+            }
+        }
+
         Optional<TelegramSession> opt = sessionRepository.findById(chatId);
         if (opt.isPresent()
                 && TelegramSession.STATE_AUTHENTICATED.equals(opt.get().getState())
@@ -246,7 +332,7 @@ public class TelegramBotService {
 
         sendMessage(chatId,
                 "📊 *Moliyaviy holat (" + escapeMd(user.getUsername()) + ")*\n\n"
-                        + "💰 *Balans:* " + formatMoney(bal) + " so'm\n"
+                        + "💰 *Umumiy balans:* " + formatMoney(bal) + " so'm\n"
                         + "📥 *Jami tushum:* +" + formatMoney(inc) + " so'm\n"
                         + "📤 *Jami xarajat:* -" + formatMoney(exp) + " so'm\n"
                         + "📌 *To'lanmagan qarzlar:* " + formatMoney(debts) + " so'm\n\n"
@@ -347,6 +433,7 @@ public class TelegramBotService {
     }
 
     private void saveAndConfirmTransactions(Long chatId, User user, List<MessageParserService.ParsedTransaction> items) {
+        YearMonth currentMonth = YearMonth.now(MessageParserService.TASHKENT_ZONE);
         for (MessageParserService.ParsedTransaction item : items) {
             Transaction tx = new Transaction();
             tx.setUser(user);
@@ -372,6 +459,34 @@ public class TelegramBotService {
                     Map.of("text", "🗑 Bekor qilish", "callback_data", "del_tx:" + saved.getId())
             ));
             sendMessageWithKeyboard(chatId, msg, keyboard);
+
+            // Check monthly budget threshold
+            if (!isIncome && saved.getDate() != null && YearMonth.from(saved.getDate()).equals(currentMonth)) {
+                checkBudgetAlertForExpense(user, saved.getCategory(), saved.getAmount(), currentMonth);
+            }
+        }
+    }
+
+    private void checkBudgetAlertForExpense(User user, String category, double addedAmount, YearMonth ym) {
+        Optional<CategoryLimit> optLimit = categoryLimitRepository.findAllByUser(user).stream()
+                .filter(l -> l.getCategory() != null && l.getCategory().trim().equalsIgnoreCase(category.trim()))
+                .findFirst();
+        if (optLimit.isEmpty() || optLimit.get().getLimitAmount() == null || optLimit.get().getLimitAmount() <= 0) {
+            return;
+        }
+        double limit = optLimit.get().getLimitAmount();
+        LocalDate start = ym.atDay(1);
+        LocalDate end = ym.atEndOfMonth();
+        double spent = transactionRepository.findAllByUserOrderByDateDesc(user).stream()
+                .filter(t -> "Expense".equals(t.getType())
+                        && t.getDate() != null && !t.getDate().isBefore(start) && !t.getDate().isAfter(end)
+                        && t.getCategory() != null && t.getCategory().trim().equalsIgnoreCase(category.trim()))
+                .mapToDouble(Transaction::getAmount)
+                .sum();
+        double before = spent - addedAmount;
+        if ((before < limit && spent >= limit) || (before < limit * 0.8 && spent >= limit * 0.8)) {
+            int pct = (int) Math.round((spent / limit) * 100.0);
+            notifyBudgetAlert(user, optLimit.get().getCategory(), spent, limit, pct);
         }
     }
 
@@ -509,10 +624,7 @@ public class TelegramBotService {
 
     private String formatMoney(Double amount) {
         if (amount == null) return "0";
-        if (amount == Math.floor(amount)) {
-            return String.format(Locale.US, "%,.0f", amount).replace(",", " ");
-        }
-        return String.format(Locale.US, "%,.2f", amount).replace(",", " ");
+        return String.format(Locale.US, "%,.0f", amount).replace(",", " ");
     }
 
     private String escapeMd(String s) {

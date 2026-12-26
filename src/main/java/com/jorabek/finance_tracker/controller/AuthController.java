@@ -30,8 +30,18 @@ public class AuthController {
 
     @PostMapping("/register")
     public String register(@ModelAttribute User user, Model model) {
-        if (userService.isUsernameTaken(user.getUsername())) {
-            model.addAttribute("error", "Username already exists");
+        String cleanUsername = user.getUsername() != null ? user.getUsername().trim() : "";
+        if (cleanUsername.length() < 3) {
+            model.addAttribute("error", "Username kamida 3 ta belgidan iborat bo'lishi kerak.");
+            return "register";
+        }
+        if (user.getPassword() == null || user.getPassword().length() < 4) {
+            model.addAttribute("error", "Parol kamida 4 ta belgidan iborat bo'lishi kerak.");
+            return "register";
+        }
+        user.setUsername(cleanUsername);
+        if (userService.isUsernameTaken(cleanUsername)) {
+            model.addAttribute("error", "Bu username allaqachon band. Boshqasini tanlang.");
             return "register";
         }
         userService.registerUser(user);

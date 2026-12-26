@@ -1,611 +1,1264 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-
+<html xmlns:th="http://www.thymeleaf.org" lang="uz">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Personal Finance Tracker - Professional</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Flatpickr CSS -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+    <title>Finance.yeta.uz — Shaxsiy Moliya</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="/css/app.css?v=2">
 
-    <style>
-        body {
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            min-height: 100vh;
-            padding: 20px;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        .main-card {
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
-        }
-
-        .stat-card {
-            border-radius: 15px;
-            padding: 25px;
-            color: white;
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-            transition: transform 0.3s ease;
-            height: 100%;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-5px);
-        }
-
-        .balance-card {
-            background: linear-gradient(45deg, #2193b0, #6dd5ed);
-        }
-
-        .income-card {
-            background: linear-gradient(45deg, #11998e, #38ef7d);
-        }
-
-        .expense-card {
-            background: linear-gradient(45deg, #eb3349, #f45c43);
-        }
-
-        .debt-card {
-            background: linear-gradient(45deg, #834d9b, #d04ed6);
-        }
-
-        .stat-value {
-            font-size: 2.2rem;
-            font-weight: 800;
-        }
-
-        .stat-label {
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            opacity: 0.8;
-        }
-
-        .section-card {
-            background: white;
-            border-radius: 15px;
-            padding: 25px;
-            margin-bottom: 25px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
-        }
-
-        .chart-container {
-            position: relative;
-            height: 300px;
-            width: 100%;
-        }
-
-        .progress {
-            height: 15px;
-            border-radius: 10px;
-            background-color: #e9ecef;
-        }
-
-        .btn-action {
-            border-radius: 10px;
-            padding: 8px 20px;
-            font-weight: 600;
-            transition: all 0.3s;
-        }
-
-        /* Badges */
-        .badge-custom {
-            padding: 8px 12px;
-            border-radius: 30px;
-            font-weight: 500;
-        }
-
-        .badge-income {
-            background-color: #d1e7dd;
-            color: #0f5132;
-        }
-
-        .badge-expense {
-            background-color: #f8d7da;
-            color: #842029;
-        }
-
-        .badge-unpaid {
-            background-color: #fff3cd;
-            color: #664d03;
-        }
-
-        .badge-paid {
-            background-color: #e2e3e5;
-            color: #41464b;
-        }
-    </style>
+    <script>
+        (function () {
+            var t = localStorage.getItem('ft_theme');
+            if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
 </head>
-
 <body>
-    <div class="container py-4">
 
-        <!-- Header -->
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <!-- Brand Logo -->
-            <div
-                style="border: 2px solid #4A90E2; padding: 5px 15px; border-radius: 8px; background: rgba(74, 144, 226, 0.1); display: inline-block;">
-                <h2 class="fw-bold text-dark m-0 d-flex align-items-center gap-2">
-                    <i class="bi bi-wallet2 text-primary fs-3"></i>
-                    <span>Finance Tracker</span>
-                    <span class="badge bg-primary fs-6 rounded-pill">Pro</span>
-                </h2>
+<!-- Sticky Topbar -->
+<header class="topbar">
+    <div class="topbar-inner">
+        <a th:href="@{/}" class="brand-wrap">
+            <img src="/icons/icon.svg" alt="Finance">
+            <div>
+                <div class="brand-name">Finance</div>
+                <div class="brand-sub" id="live-clock">finance.yeta.uz</div>
+            </div>
+        </a>
+
+        <div class="top-actions">
+            <!-- Telegram Bot Status Pill -->
+            <button type="button" class="pill-btn"
+                    th:classappend="${telegramLinked} ? 'tg-linked' : 'tg-unlinked'"
+                    data-bs-toggle="modal" data-bs-target="#telegramModal"
+                    title="Telegram Bot">
+                <span th:if="${telegramLinked}" class="dot-live"></span>
+                <i th:unless="${telegramLinked}" class="bi bi-telegram"></i>
+                <span class="d-none d-sm-inline" th:text="${telegramLinked} ? 'Bot ulangan' : 'Botni ulash'">Bot</span>
+            </button>
+
+            <!-- Export Dropdown -->
+            <div class="dropdown">
+                <button class="pill-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Eksport">
+                    <i class="bi bi-download"></i>
+                    <span class="d-none d-md-inline">Eksport</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm rounded-4 p-1">
+                    <li>
+                        <a class="dropdown-item rounded-3 py-2 d-flex align-items-center gap-2"
+                           th:href="@{/export/excel(period=${period}, month=${selectedMonth})}">
+                            <i class="bi bi-file-earmark-excel text-success"></i>
+                            <span>Excel (.xlsx) yuklash</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item rounded-3 py-2 d-flex align-items-center gap-2"
+                           th:href="@{/export/csv(period=${period}, month=${selectedMonth})}">
+                            <i class="bi bi-filetype-csv text-primary"></i>
+                            <span>CSV yuklash</span>
+                        </a>
+                    </li>
+                </ul>
             </div>
 
-            <!-- Right Controls -->
-            <div class="d-flex align-items-center gap-3">
-                <!-- Clock (Visible on all devices) -->
-                <div id="live-clock" class="text-end pe-3 border-end d-flex flex-column justify-content-center"
-                    style="min-width: 120px;">
-                    <!-- Clock content will be updated by JS -->
+            <!-- Privacy Blur Toggle -->
+            <button type="button" class="icon-btn" id="privacyToggleBtn" onclick="togglePrivacy()" title="Summalarni yashirish">
+                <i class="bi bi-eye" id="privacyIcon"></i>
+            </button>
+
+            <!-- Dark/Light Theme Toggle -->
+            <button type="button" class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Tun/Kun rejimi">
+                <i class="bi bi-moon-stars" id="themeIcon"></i>
+            </button>
+
+            <!-- User & Logout -->
+            <div class="dropdown">
+                <button class="pill-btn dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-person-circle"></i>
+                    <span class="d-none d-lg-inline" th:text="${username}">user</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm rounded-4 p-2">
+                    <li class="px-2 py-1 small text-muted">
+                        Akkaunt: <strong th:text="${username}">user</strong>
+                    </li>
+                    <li><hr class="dropdown-divider my-1"></li>
+                    <li>
+                        <form th:action="@{/logout}" method="post" class="m-0">
+                            <button type="submit" class="dropdown-item rounded-3 text-danger d-flex align-items-center gap-2">
+                                <i class="bi bi-box-arrow-right"></i> Chiqish
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="app-container" id="top-section">
+
+    <!-- Period & Month Controls -->
+    <div class="control-bar">
+        <div class="period-pills">
+            <a class="period-pill" th:classappend="${period == 'month'} ? 'active'"
+               th:href="@{/(period='month', month=${selectedMonth})}">Shu oy</a>
+            <a class="period-pill" th:classappend="${period == 'week'} ? 'active'"
+               th:href="@{/(period='week', month=${selectedMonth})}">7 kun</a>
+            <a class="period-pill" th:classappend="${period == 'year'} ? 'active'"
+               th:href="@{/(period='year', month=${selectedMonth})}">Yil</a>
+            <a class="period-pill" th:classappend="${period == 'all'} ? 'active'"
+               th:href="@{/(period='all', month=${selectedMonth})}">Barchasi</a>
+        </div>
+
+        <div class="month-nav" th:if="${period == 'month' or period == 'year'}">
+            <a th:href="@{/(period=${period}, month=${prevMonth})}" title="Oldingi oy">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+            <span class="month-label" th:text="${monthLabel}">Dekabr 2026</span>
+            <a th:href="@{/(period=${period}, month=${nextMonth})}" title="Keyingi oy">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Hero Neobank Balance Card -->
+    <section class="hero-card">
+        <div class="hero-content">
+            <div>
+                <div class="hero-eyebrow">
+                    <i class="bi bi-wallet2"></i>
+                    <span>Umumiy hamyon balansi</span>
+                </div>
+                <div class="hero-amount tabular money-val" th:text="|${formattedBalance} so'm|">0 so'm</div>
+                <div class="hero-meta">
+                    <span class="hero-badge tabular">
+                        <i th:class="${periodNetPositive} ? 'bi bi-arrow-up-right text-success' : 'bi bi-arrow-down-right text-danger'"></i>
+                        <span>Sof oqim:</span>
+                        <strong class="money-val" th:text="|${periodNetPositive ? '+' : ''}${formattedPeriodNet} so'm|">0 so'm</strong>
+                    </span>
+                    <span class="hero-badge tabular" th:if="${periodIncomeRaw > 0}">
+                        <i class="bi bi-piggy-bank"></i>
+                        <span>Jamg'arma:</span>
+                        <strong th:text="|${savingsRate}%|">0%</strong>
+                    </span>
+                    <span class="hero-badge">
+                        <i class="bi bi-receipt"></i>
+                        <span th:text="|${totalPeriodCount} ta operatsiya|">0 ta operatsiya</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="hero-actions">
+                <button type="button" class="btn-hero btn-hero-expense" onclick="openAddTxModal('Expense')">
+                    <i class="bi bi-dash-circle-fill text-danger"></i> Xarajat qo'shish
+                </button>
+                <button type="button" class="btn-hero btn-hero-income" onclick="openAddTxModal('Income')">
+                    <i class="bi bi-plus-circle-fill"></i> Daromad qo'shish
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4 Clean KPI Cards -->
+    <section class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-top">
+                    <div class="kpi-icon emerald"><i class="bi bi-arrow-down-left-circle-fill"></i></div>
+                    <span th:if="${incomeChangePct != null}" class="kpi-delta"
+                          th:classappend="${incomeChangePct >= 0} ? 'up' : 'down'"
+                          th:text="|${incomeChangePct >= 0 ? '+' : ''}${incomeChangePct}%|">+0%</span>
+                    <span th:if="${incomeChangePct == null}" class="kpi-delta neutral">Daromad</span>
+                </div>
+                <div class="kpi-label">Tanlangan davr daromadi</div>
+                <div class="kpi-value tabular money-val text-success" th:text="|+${formattedIncome} so'm|">+0 so'm</div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-top">
+                    <div class="kpi-icon rose"><i class="bi bi-arrow-up-right-circle-fill"></i></div>
+                    <span th:if="${expenseChangePct != null}" class="kpi-delta"
+                          th:classappend="${expenseChangePct <= 0} ? 'up' : 'down'"
+                          th:text="|${expenseChangePct >= 0 ? '+' : ''}${expenseChangePct}%|">0%</span>
+                    <span th:if="${expenseChangePct == null}" class="kpi-delta neutral">Xarajat</span>
+                </div>
+                <div class="kpi-label">Tanlangan davr xarajati</div>
+                <div class="kpi-value tabular money-val text-danger" th:text="|-${formattedExpense} so'm|">-0 so'm</div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-top">
+                    <div class="kpi-icon amber"><i class="bi bi-clock-history"></i></div>
+                    <span class="kpi-delta neutral" th:text="|${takenUnpaidCount} ta faol|">0 ta faol</span>
+                </div>
+                <div class="kpi-label">Men qarzdorman</div>
+                <div class="kpi-value tabular money-val" th:text="|${formattedTakenDebts} so'm|">0 so'm</div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-top">
+                    <div class="kpi-icon violet"><i class="bi bi-cash-coin"></i></div>
+                    <span class="kpi-delta neutral" th:text="|${givenUnpaidCount} ta faol|">0 ta faol</span>
+                </div>
+                <div class="kpi-label">Menga qarzdor</div>
+                <div class="kpi-value tabular money-val" th:text="|${formattedGivenDebts} so'm|">0 so'm</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Analytics Charts Row -->
+    <section class="row g-3 mb-2">
+        <div class="col-lg-8">
+            <div class="panel h-100">
+                <div class="panel-header">
+                    <h2 class="panel-title">
+                        <i class="bi bi-bar-chart-line-fill text-primary"></i>
+                        <span th:text="${period == 'week' ? '7 Kunlik Dinamika' : (period == 'month' ? monthLabel + ' — Kunlik Dinamika' : 'Oylik Dinamika')}">Dinamika</span>
+                    </h2>
+                    <span class="small text-muted">Daromad va xarajat taqqoslanishi</span>
+                </div>
+                <div class="chart-box">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="panel h-100">
+                <div class="panel-header">
+                    <h2 class="panel-title">
+                        <i class="bi bi-pie-chart-fill text-danger"></i>
+                        <span>Xarajatlar Taqsimoti</span>
+                    </h2>
                 </div>
 
-                <form th:action="@{/logout}" method="post" class="m-0">
-                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
-                        <i class="bi bi-box-arrow-right me-1"></i> Chiqish
+                <div th:if="${!#lists.isEmpty(expenseByCategory)}">
+                    <div class="donut-wrap">
+                        <canvas id="pieChart"></canvas>
+                        <div class="donut-center">
+                            <span class="donut-center-label">Jami xarajat</span>
+                            <span class="donut-center-val tabular money-val" th:text="|${formattedExpense} so'm|">0 so'm</span>
+                        </div>
+                    </div>
+                    <div class="cat-breakdown" id="catBreakdownList"></div>
+                </div>
+
+                <div th:if="${#lists.isEmpty(expenseByCategory)}" class="empty-state">
+                    <i class="bi bi-pie-chart"></i>
+                    <div>Bu davrda hali xarajatlar yo'q</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Two-Column Content -->
+    <div class="row g-3 mt-1">
+
+        <!-- Left: Transactions -->
+        <div class="col-lg-8" id="transactions-section">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">
+                        <i class="bi bi-list-ul text-primary"></i>
+                        <span>Tranzaksiyalar</span>
+                        <span class="badge rounded-pill text-bg-secondary" th:text="${#lists.size(transactions)}">0</span>
+                    </h2>
+                    <button type="button" class="btn btn-primary btn-sm rounded-3 px-3 fw-semibold" onclick="openAddTxModal('Expense')">
+                        <i class="bi bi-plus-lg me-1"></i> Qo'shish
+                    </button>
+                </div>
+
+                <!-- Search & Filter Bar -->
+                <form th:action="@{/}" method="get" class="filter-bar">
+                    <input type="hidden" name="period" th:value="${period}">
+                    <input type="hidden" name="month" th:value="${selectedMonth}">
+
+                    <div class="search-col">
+                        <input type="text" name="q" class="ft-input" th:value="${searchQuery}"
+                               placeholder="🔍 Qidirish (masalan: Taksi, Bozor...)">
+                    </div>
+
+                    <select name="type" class="ft-select" onchange="this.form.submit()">
+                        <option value="" th:selected="${typeFilter == ''}">Barcha turlar</option>
+                        <option value="Expense" th:selected="${typeFilter == 'Expense'}">📤 Xarajat</option>
+                        <option value="Income" th:selected="${typeFilter == 'Income'}">📥 Daromad</option>
+                    </select>
+
+                    <select name="category" class="ft-select" onchange="this.form.submit()">
+                        <option value="" th:selected="${categoryFilter == ''}">Barcha kategoriyalar</option>
+                        <option th:each="cat : ${filterCategories}" th:value="${cat}" th:text="${cat}"
+                                th:selected="${categoryFilter == cat}"></option>
+                    </select>
+
+                    <div class="d-flex gap-1">
+                        <button type="submit" class="btn btn-primary btn-sm rounded-3 px-3">
+                            <i class="bi bi-funnel"></i>
+                        </button>
+                        <a th:if="${searchQuery != '' or typeFilter != '' or categoryFilter != ''}"
+                           th:href="@{/(period=${period}, month=${selectedMonth})}"
+                           class="btn btn-outline-secondary btn-sm rounded-3 px-2" title="Tozalash">
+                            <i class="bi bi-x-lg"></i>
+                        </a>
+                    </div>
+                </form>
+
+                <!-- Desktop Table -->
+                <div class="d-none d-md-block table-responsive" th:if="${!#lists.isEmpty(transactions)}">
+                    <table class="tx-table">
+                        <thead>
+                        <tr>
+                            <th>
+                                <a th:href="@{/(period=${period}, month=${selectedMonth}, q=${searchQuery}, type=${typeFilter}, category=${categoryFilter}, sortBy='description', direction=${sortBy == 'description' ? reverseDirection : 'asc'})}">
+                                    Operatsiya
+                                </a>
+                            </th>
+                            <th>
+                                <a th:href="@{/(period=${period}, month=${selectedMonth}, q=${searchQuery}, type=${typeFilter}, category=${categoryFilter}, sortBy='category', direction=${sortBy == 'category' ? reverseDirection : 'asc'})}">
+                                    Kategoriya
+                                </a>
+                            </th>
+                            <th>
+                                <a th:href="@{/(period=${period}, month=${selectedMonth}, q=${searchQuery}, type=${typeFilter}, category=${categoryFilter}, sortBy='date', direction=${sortBy == 'date' ? reverseDirection : 'desc'})}">
+                                    Sana
+                                </a>
+                            </th>
+                            <th class="text-end">
+                                <a th:href="@{/(period=${period}, month=${selectedMonth}, q=${searchQuery}, type=${typeFilter}, category=${categoryFilter}, sortBy='amount', direction=${sortBy == 'amount' ? reverseDirection : 'desc'})}">
+                                    Summa
+                                </a>
+                            </th>
+                            <th class="text-end">Amal</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="t : ${transactions}">
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="tx-cat-icon" th:attr="data-cat=${t.category}, data-type=${t.type}">
+                                        <i class="bi bi-tag-fill"></i>
+                                    </div>
+                                    <div class="fw-semibold" th:text="${t.description}">Tavsif</div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="tx-pill" th:classappend="${t.type == 'Income'} ? 'income' : 'expense'"
+                                      th:text="${t.category}">Kategoriya</span>
+                            </td>
+                            <td class="text-muted tabular" th:text="${#temporals.format(t.date, 'dd.MM.yyyy')}">26.12.2026</td>
+                            <td class="text-end fw-bold tabular money-val"
+                                th:classappend="${t.type == 'Income'} ? 'text-success' : 'text-danger'"
+                                th:text="${(t.type == 'Income' ? '+' : '-') + #numbers.formatDecimal(t.amount, 1, 'WHITESPACE', 0, 'POINT') + ' so''m'}">
+                                -50 000 so'm
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <button type="button" class="tx-action-btn edit-tx-btn" title="Tahrirlash"
+                                        th:attr="data-id=${t.id}, data-desc=${t.description}, data-amount=${#numbers.formatDecimal(t.amount, 1, 'NONE', 0, 'POINT')}, data-type=${t.type}, data-category=${t.category}, data-date=${t.date}">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button type="button" class="tx-action-btn danger confirm-post-btn" title="O'chirish"
+                                        data-title="Tranzaksiyani o'chirasizmi?"
+                                        th:attr="data-action=@{/delete/{id}(id=${t.id})}, data-text=${t.description}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Mobile Card List -->
+                <div class="d-md-none" th:if="${!#lists.isEmpty(transactions)}">
+                    <div class="tx-mobile-item" th:each="t : ${transactions}">
+                        <div class="d-flex align-items-center gap-3 min-w-0">
+                            <div class="tx-cat-icon" th:attr="data-cat=${t.category}, data-type=${t.type}">
+                                <i class="bi bi-tag-fill"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="fw-semibold text-truncate" style="max-width: 175px;" th:text="${t.description}">Tavsif</div>
+                                <div class="small text-muted d-flex align-items-center gap-2">
+                                    <span th:text="${t.category}">Kat</span>
+                                    <span>•</span>
+                                    <span th:text="${#temporals.format(t.date, 'dd.MM')}">26.12</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-end flex-shrink-0">
+                            <div class="fw-bold tabular money-val small"
+                                 th:classappend="${t.type == 'Income'} ? 'text-success' : 'text-danger'"
+                                 th:text="${(t.type == 'Income' ? '+' : '-') + #numbers.formatDecimal(t.amount, 1, 'WHITESPACE', 0, 'POINT')}">
+                                -50 000
+                            </div>
+                            <div class="mt-1">
+                                <button type="button" class="tx-action-btn edit-tx-btn" style="width:28px;height:28px;"
+                                        th:attr="data-id=${t.id}, data-desc=${t.description}, data-amount=${#numbers.formatDecimal(t.amount, 1, 'NONE', 0, 'POINT')}, data-type=${t.type}, data-category=${t.category}, data-date=${t.date}">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button type="button" class="tx-action-btn danger confirm-post-btn" style="width:28px;height:28px;"
+                                        data-title="Tranzaksiyani o'chirasizmi?"
+                                        th:attr="data-action=@{/delete/{id}(id=${t.id})}, data-text=${t.description}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty Transactions -->
+                <div th:if="${#lists.isEmpty(transactions)}" class="empty-state">
+                    <i class="bi bi-inbox"></i>
+                    <div class="fw-semibold mb-1">Tranzaksiyalar topilmadi</div>
+                    <p class="small mb-3">Yangi xarajat yoki daromad qo'shing, yoki <strong>@financeyeta_bot</strong> ga yozing.</p>
+                    <button type="button" class="btn btn-primary btn-sm rounded-3 px-3" onclick="openAddTxModal('Expense')">
+                        <i class="bi bi-plus-lg me-1"></i> Tranzaksiya qo'shish
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Monthly Budgets & Two-Way Debts -->
+        <div class="col-lg-4">
+
+            <!-- Monthly Budget Limits -->
+            <section class="panel" id="budget-section">
+                <div class="panel-header">
+                    <h2 class="panel-title">
+                        <i class="bi bi-speedometer2 text-primary"></i>
+                        <span>Oylik Budjet</span>
+                    </h2>
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-3 fw-semibold"
+                            data-bs-toggle="modal" data-bs-target="#limitModal">
+                        <i class="bi bi-plus-lg"></i> Limit
+                    </button>
+                </div>
+
+                <div class="small text-muted mb-3">
+                    <i class="bi bi-calendar3 me-1"></i>
+                    <span th:text="${monthLabel}">Dekabr 2026</span> xarajatlari bo'yicha hisoblanadi
+                </div>
+
+                <div th:each="status : ${budgetStatuses}" class="budget-item">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fw-bold small" th:text="${status.category}">Kategoriya</span>
+                            <span class="badge rounded-pill"
+                                  th:classappend="${status.roundedPercentage >= 100 ? 'text-bg-danger' : (status.roundedPercentage >= 80 ? 'text-bg-warning' : 'text-bg-success')}"
+                                  th:text="|${status.roundedPercentage}%|">0%</span>
+                        </div>
+                        <button type="button" class="tx-action-btn danger confirm-post-btn" style="width:26px;height:26px;"
+                                data-title="Budjet limitini o'chirasizmi?"
+                                th:attr="data-action=@{/limits/delete/{id}(id=${status.id})}, data-text=${status.category}">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+
+                    <div class="budget-bar-bg">
+                        <div class="budget-bar-fill" th:classappend="${status.colorClass}"
+                             th:style="'width:' + ${status.safePercentage} + '%'"></div>
+                    </div>
+
+                    <div class="d-flex justify-content-between small tabular">
+                        <span class="text-muted money-val">
+                            <strong th:text="${#numbers.formatDecimal(status.spentAmount, 1, 'WHITESPACE', 0, 'POINT')}">0</strong>
+                            /
+                            <span th:text="${#numbers.formatDecimal(status.limitAmount, 1, 'WHITESPACE', 0, 'POINT')}">0</span> so'm
+                        </span>
+                        <span th:if="${!status.overLimit}" class="text-success fw-semibold money-val"
+                              th:text="|Qoldi: ${#numbers.formatDecimal(status.remainingAmount, 1, 'WHITESPACE', 0, 'POINT')}|">Qoldi</span>
+                        <span th:if="${status.overLimit}" class="text-danger fw-semibold money-val"
+                              th:text="|Oshdi: +${#numbers.formatDecimal(-status.remainingAmount, 1, 'WHITESPACE', 0, 'POINT')}|">Oshdi</span>
+                    </div>
+                </div>
+
+                <div th:if="${#lists.isEmpty(budgetStatuses)}" class="empty-state py-4">
+                    <i class="bi bi-shield-check"></i>
+                    <div class="small">Oylik limit o'rnatilmagan. Limit 80% ga yetganda Telegram'dan ogohlantirish keladi!</div>
+                </div>
+            </section>
+
+            <!-- Two-Way Debts -->
+            <section class="panel" id="debts-section">
+                <div class="panel-header">
+                    <h2 class="panel-title">
+                        <i class="bi bi-arrow-left-right text-warning"></i>
+                        <span>Qarzlar</span>
+                    </h2>
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-3 fw-semibold"
+                            data-bs-toggle="modal" data-bs-target="#debtModal">
+                        <i class="bi bi-plus-lg"></i> Yangi
+                    </button>
+                </div>
+
+                <div class="seg-tabs">
+                    <button type="button" class="seg-tab active" id="tabTakenBtn" onclick="switchDebtTab('taken')">
+                        Men qarzdor (<span th:text="${#lists.size(takenDebts)}">0</span>)
+                    </button>
+                    <button type="button" class="seg-tab" id="tabGivenBtn" onclick="switchDebtTab('given')">
+                        Menga qarzdor (<span th:text="${#lists.size(givenDebts)}">0</span>)
+                    </button>
+                </div>
+
+                <!-- TAKEN Debts List -->
+                <div id="debtListTaken">
+                    <div th:each="d : ${takenDebts}" class="debt-item" th:classappend="${d.overdue} ? 'overdue'">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <div class="fw-bold small" th:text="${d.lenderName}">Ism</div>
+                                <div class="small text-muted" style="font-size:0.75rem;">
+                                    Qaytarish: <span th:text="${#temporals.format(d.returnDate, 'dd.MM.yyyy')}">01.01.2026</span>
+                                    <span th:if="${d.overdue}" class="text-danger fw-bold ms-1">• Muddati o'tgan!</span>
+                                </div>
+                            </div>
+                            <span class="badge rounded-pill"
+                                  th:classappend="${d.status == 'Unpaid'} ? 'text-bg-warning' : 'text-bg-secondary'"
+                                  th:text="${d.status == 'Unpaid' ? 'To''lanmagan' : 'Yopilgan'}">Holat</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <span class="fw-bold text-danger tabular money-val"
+                                  th:text="|${#numbers.formatDecimal(d.amount, 1, 'WHITESPACE', 0, 'POINT')} so'm|">0 so'm</span>
+                            <div class="d-flex align-items-center gap-1">
+                                <button th:if="${d.status == 'Unpaid'}" type="button"
+                                        class="btn btn-sm btn-success rounded-3 py-0 px-2 confirm-post-btn"
+                                        data-title="Qarzni to'langan deb belgilaysizmi?"
+                                        data-text="Avtomatik xarajat tranzaksiyasi yaratiladi."
+                                        th:attr="data-action=@{/debts/pay/{id}(id=${d.id})}">
+                                    <i class="bi bi-check-lg"></i> To'ladim
+                                </button>
+                                <button type="button" class="tx-action-btn danger confirm-post-btn" style="width:28px;height:28px;"
+                                        data-title="Qarz yozuvini o'chirasizmi?"
+                                        th:attr="data-action=@{/debts/delete/{id}(id=${d.id})}, data-text=${d.lenderName}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div th:if="${#lists.isEmpty(takenDebts)}" class="empty-state py-3">
+                        <div class="small">Olingan qarzlar yo'q 🎉</div>
+                    </div>
+                </div>
+
+                <!-- GIVEN Debts List -->
+                <div id="debtListGiven" style="display:none;">
+                    <div th:each="d : ${givenDebts}" class="debt-item" th:classappend="${d.overdue} ? 'overdue'">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <div class="fw-bold small" th:text="${d.lenderName}">Ism</div>
+                                <div class="small text-muted" style="font-size:0.75rem;">
+                                    Qaytish sanasi: <span th:text="${#temporals.format(d.returnDate, 'dd.MM.yyyy')}">01.01.2026</span>
+                                    <span th:if="${d.overdue}" class="text-danger fw-bold ms-1">• Muddati o'tgan!</span>
+                                </div>
+                            </div>
+                            <span class="badge rounded-pill"
+                                  th:classappend="${d.status == 'Unpaid'} ? 'text-bg-info' : 'text-bg-secondary'"
+                                  th:text="${d.status == 'Unpaid' ? 'Kutilmoqda' : 'Qaytarilgan'}">Holat</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <span class="fw-bold text-success tabular money-val"
+                                  th:text="|${#numbers.formatDecimal(d.amount, 1, 'WHITESPACE', 0, 'POINT')} so'm|">0 so'm</span>
+                            <div class="d-flex align-items-center gap-1">
+                                <button th:if="${d.status == 'Unpaid'}" type="button"
+                                        class="btn btn-sm btn-primary rounded-3 py-0 px-2 confirm-post-btn"
+                                        data-title="Qarz qaytarildimi?"
+                                        data-text="Avtomatik daromad tranzaksiyasi yaratiladi."
+                                        th:attr="data-action=@{/debts/pay/{id}(id=${d.id})}">
+                                    <i class="bi bi-check-lg"></i> Qaytdi
+                                </button>
+                                <button type="button" class="tx-action-btn danger confirm-post-btn" style="width:28px;height:28px;"
+                                        data-title="Qarz yozuvini o'chirasizmi?"
+                                        th:attr="data-action=@{/debts/delete/{id}(id=${d.id})}, data-text=${d.lenderName}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div th:if="${#lists.isEmpty(givenDebts)}" class="empty-state py-3">
+                        <div class="small">Berilgan qarzlar yo'q</div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+</main>
+
+<!-- Mobile Bottom Navigation Bar -->
+<nav class="mobile-nav d-md-none">
+    <a href="#top-section" class="mobile-nav-item active">
+        <i class="bi bi-house-door-fill"></i>
+        <span>Asosiy</span>
+    </a>
+    <a href="#transactions-section" class="mobile-nav-item">
+        <i class="bi bi-receipt-cutoff"></i>
+        <span>Tarix</span>
+    </a>
+    <button type="button" class="mobile-fab" onclick="openAddTxModal('Expense')" aria-label="Qo'shish">
+        <i class="bi bi-plus-lg"></i>
+    </button>
+    <a href="#budget-section" class="mobile-nav-item">
+        <i class="bi bi-speedometer2"></i>
+        <span>Budjet</span>
+    </a>
+    <a href="#debts-section" class="mobile-nav-item">
+        <i class="bi bi-arrow-left-right"></i>
+        <span>Qarzlar</span>
+    </a>
+</nav>
+
+<!-- Hidden CSRF POST form for delete/pay confirmations -->
+<form id="actionPostForm" method="post" style="display:none;">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+</form>
+
+<!-- MODAL 1: Add Transaction -->
+<div class="modal fade" id="txModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Yangi Tranzaksiya</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body pt-3">
+                <form id="addTxForm" th:action="@{/add}" th:object="${transaction}" method="post">
+                    <div class="type-toggle">
+                        <input type="radio" name="type" id="addTypeExpense" value="Expense" checked onchange="syncCategoryOptions('add')">
+                        <label for="addTypeExpense"><i class="bi bi-arrow-up-right me-1"></i> Xarajat</label>
+                        <input type="radio" name="type" id="addTypeIncome" value="Income" onchange="syncCategoryOptions('add')">
+                        <label for="addTypeIncome"><i class="bi bi-arrow-down-left me-1"></i> Daromad</label>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Summa (so'm)</label>
+                        <input type="text" id="addAmountInput" name="amount" class="form-control form-control-lg fw-bold tabular"
+                               placeholder="Masalan: 45 000" inputmode="numeric" required>
+                        <div class="quick-chips">
+                            <button type="button" class="quick-chip" onclick="addQuickAmount('addAmountInput', 10000)">+10 ming</button>
+                            <button type="button" class="quick-chip" onclick="addQuickAmount('addAmountInput', 50000)">+50 ming</button>
+                            <button type="button" class="quick-chip" onclick="addQuickAmount('addAmountInput', 100000)">+100 ming</button>
+                            <button type="button" class="quick-chip" onclick="addQuickAmount('addAmountInput', 500000)">+500 ming</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Kategoriya</label>
+                        <select id="addCategorySelect" name="category" class="form-select" required></select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Tavsif (Izoh)</label>
+                        <input type="text" name="description" class="form-control" placeholder="Masalan: Tushlik, Taksi, Oylik..." required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Sana</label>
+                        <input type="text" id="addDatePicker" name="date" class="form-control" th:value="${todayIso}" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 rounded-3 fw-bold">
+                        <i class="bi bi-check2-circle me-1"></i> Saqlash
                     </button>
                 </form>
             </div>
         </div>
-        <!-- Statistika Kartochalari -->
-        <div class="row mb-4 g-3">
-            <div class="col-lg-3 col-md-6">
-                <div class="stat-card balance-card">
-                    <div class="stat-label">Balans</div>
-                    <div class="stat-value" th:text="|${formattedBalance} so'm|" th:title="${fullBalance}"
-                        data-bs-toggle="tooltip">0.00 so'm</div>
-                    <i class="bi bi-cash-stack position-absolute end-0 top-0 m-3 fs-1 opacity-25"></i>
-                </div>
+    </div>
+</div>
+
+<!-- MODAL 2: Edit Transaction -->
+<div class="modal fade" id="editTxModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Tranzaksiyani Tahrirlash</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <div class="col-lg-3 col-md-6">
-                <div class="stat-card income-card">
-                    <div class="stat-label">Daromad</div>
-                    <div class="stat-value" th:text="|${formattedIncome} so'm|" th:title="${fullIncome}"
-                        data-bs-toggle="tooltip">0.00 so'm</div>
-                    <i class="bi bi-graph-up-arrow position-absolute end-0 top-0 m-3 fs-1 opacity-25"></i>
-                </div>
-            </div>
-            <div class="col-lg-3 col-md-6">
-                <div class="stat-card expense-card">
-                    <div class="stat-label">Xarajat</div>
-                    <div class="stat-value" th:text="|${formattedExpense} so'm|" th:title="${fullExpense}"
-                        data-bs-toggle="tooltip">0.00 so'm</div>
-                    <i class="bi bi-graph-down-arrow position-absolute end-0 top-0 m-3 fs-1 opacity-25"></i>
-                </div>
-            </div>
-            <div class="col-lg-3 col-md-6">
-                <div class="stat-card debt-card">
-                    <div class="stat-label">Qarzlar</div>
-                    <div class="stat-value" th:text="|${formattedUnpaidDebts} so'm|" th:title="${fullUnpaidDebts}"
-                        data-bs-toggle="tooltip">0.00 so'm</div>
-                    <i class="bi bi-credit-card-2-front position-absolute end-0 top-0 m-3 fs-1 opacity-25"></i>
-                </div>
-            </div>
-        </div>
+            <div class="modal-body pt-3">
+                <form id="editTxForm" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
 
-        <!-- Charts Row -->
-        <div class="row mb-4">
-            <div class="col-lg-8 mb-3 mb-lg-0">
-                <div class="section-card h-100">
-                    <h5 class="mb-4"><i class="bi bi-bar-chart-line"></i> 7 Kunlik Dinamika</h5>
-                    <div class="chart-container">
-                        <canvas id="barChart"></canvas>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-4">
-                <div class="section-card h-100">
-                    <h5 class="mb-4"><i class="bi bi-pie-chart"></i> Xarajatlar Taqsimoti</h5>
-                    <div class="chart-container" style="height: 250px;">
-                        <canvas id="pieChart"></canvas>
-                    </div>
-                    <hr>
-                    <div class="mt-3">
-                        <small class="text-muted">Eng ko'p xarajat qilingan kategoriyalar</small>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="row">
-            <!-- Left Column: Transactions & Debts -->
-            <div class="col-lg-8">
-
-                <!-- Budjet Limitlari (Progress Bars) -->
-                <div class="section-card">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="mb-0"><i class="bi bi-speedometer2"></i> Budjet Limitlari</h5>
-                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
-                            data-bs-target="#limitModal">
-                            <i class="bi bi-plus"></i> Limit Qo'shish
-                        </button>
+                    <div class="type-toggle">
+                        <input type="radio" name="type" id="editTypeExpense" value="Expense" onchange="syncCategoryOptions('edit')">
+                        <label for="editTypeExpense"><i class="bi bi-arrow-up-right me-1"></i> Xarajat</label>
+                        <input type="radio" name="type" id="editTypeIncome" value="Income" onchange="syncCategoryOptions('edit')">
+                        <label for="editTypeIncome"><i class="bi bi-arrow-down-left me-1"></i> Daromad</label>
                     </div>
 
-                    <div th:each="status : ${budgetStatuses}" class="mb-3">
-                        <div class="d-flex justify-content-between mb-1">
-                            <span class="fw-bold" th:text="${status.category}">Category</span>
-                            <small class="text-muted">
-                                <span
-                                    th:text="${#numbers.formatDecimal(status.spentAmount, 1, 'WHITESPACE', 0, 'POINT')}">0</span>
-                                /
-                                <span
-                                    th:text="${#numbers.formatDecimal(status.limitAmount, 1, 'WHITESPACE', 0, 'POINT')}">1000</span>
-                                <a th:href="@{/limits/delete/{id}(id=${status.id})}" class="text-danger ms-2"
-                                    onclick="return confirm('Limitni o\'chirasizmi?')"><i class="bi bi-trash"></i></a>
-                            </small>
-                        </div>
-                        <div class="progress">
-                            <div class="progress-bar" th:classappend="${status.colorClass}" role="progressbar"
-                                th:style="'width: ' + ${status.safePercentage} + '%'"
-                                th:aria-valuenow="${status.safePercentage}" aria-valuemin="0" aria-valuemax="100">
-                            </div>
-                        </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Summa (so'm)</label>
+                        <input type="text" id="editAmountInput" name="amount" class="form-control form-control-lg fw-bold tabular"
+                               inputmode="numeric" required>
                     </div>
 
-                    <div th:if="${#lists.isEmpty(budgetStatuses)}" class="text-center text-muted py-3">
-                        <small>Hozircha limitlar o'rnatilmagan.</small>
-                    </div>
-                </div>
-
-                <!-- Tranzaksiya Qo'shish -->
-                <div class="section-card">
-                    <h5 class="mb-3"><i class="bi bi-plus-lg"></i> Tranzaksiya</h5>
-                    <form th:action="@{/add}" th:object="${transaction}" method="post" class="row g-3">
-                        <div class="col-md-6">
-                            <input type="text" class="form-control" th:field="*{description}"
-                                placeholder="Tavsif (masalan: Bozordan)" required>
-                        </div>
-                        <div class="col-md-3">
-                            <input type="text" id="amountInput" class="form-control" th:field="*{amount}"
-                                placeholder="Summa" required>
-                        </div>
-                        <div class="col-md-3">
-                            <select class="form-select" th:field="*{type}" required>
-                                <option value="Expense">Xarajat</option>
-                                <option value="Income">Daromad</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <select class="form-select" th:field="*{category}" required>
-                                <option value="" disabled selected>Kategoriya tanlang</option>
-                                <option th:each="limit : ${categoryLimits}" th:value="${limit.category}"
-                                    th:text="${limit.category}">
-                                </option>
-                                <option value="Other">Boshqa</option>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <input type="text" id="datePicker" class="form-control" th:field="*{date}"
-                                placeholder="Sana tanlang" required>
-                        </div>
-                        <div class="col-md-2">
-                            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-check-lg"></i></button>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- Oxirgi Tranzaksiyalar -->
-                <div class="section-card">
-                    <h5><i class="bi bi-list-task"></i> Oxirgi Tranzaksiyalar</h5>
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>
-                                        <a th:href="@{/(sortBy='date', direction=${sortBy == 'date' ? reverseDirection : 'desc'})}"
-                                            class="text-decoration-none text-dark">
-                                            Sana <i th:if="${sortBy == 'date'}"
-                                                th:class="${direction == 'asc' ? 'bi bi-arrow-up' : 'bi bi-arrow-down'}"></i>
-                                        </a>
-                                    </th>
-                                    <th>
-                                        <a th:href="@{/(sortBy='category', direction=${sortBy == 'category' ? reverseDirection : 'asc'})}"
-                                            class="text-decoration-none text-dark">
-                                            Kategoriya <i th:if="${sortBy == 'category'}"
-                                                th:class="${direction == 'asc' ? 'bi bi-arrow-up' : 'bi bi-arrow-down'}"></i>
-                                        </a>
-                                    </th>
-                                    <th>
-                                        <a th:href="@{/(sortBy='description', direction=${sortBy == 'description' ? reverseDirection : 'asc'})}"
-                                            class="text-decoration-none text-dark">
-                                            Tavsif <i th:if="${sortBy == 'description'}"
-                                                th:class="${direction == 'asc' ? 'bi bi-arrow-up' : 'bi bi-arrow-down'}"></i>
-                                        </a>
-                                    </th>
-                                    <th class="text-end">
-                                        <a th:href="@{/(sortBy='amount', direction=${sortBy == 'amount' ? reverseDirection : 'desc'})}"
-                                            class="text-decoration-none text-dark">
-                                            Summa <i th:if="${sortBy == 'amount'}"
-                                                th:class="${direction == 'asc' ? 'bi bi-arrow-up' : 'bi bi-arrow-down'}"></i>
-                                        </a>
-                                    </th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr th:each="t : ${transactions}">
-                                    <td th:text="${#temporals.format(t.date, 'dd.MM')}">01.01</td>
-                                    <td><span class="badge"
-                                            th:classappend="${t.type == 'Income' ? 'badge-income' : 'badge-expense'}"
-                                            th:text="${t.category}">Food</span></td>
-                                    <td th:text="${t.description}">Lunch</td>
-                                    <td class="text-end fw-bold"
-                                        th:classappend="${t.type == 'Income' ? 'text-success' : 'text-danger'}"
-                                        th:text="${(t.type == 'Income' ? '+' : '-') + #numbers.formatDecimal(t.amount, 1, 'WHITESPACE', 2, 'POINT')}">
-                                        -50 000.00
-                                    </td>
-                                    <td class="text-end">
-                                        <a th:href="@{/delete/{id}(id=${t.id})}" class="text-muted"
-                                            onclick="return confirm('O\'chirasizmi?')"><i class="bi bi-trash"></i></a>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Right Column: Debts & Forms -->
-            <div class="col-lg-4">
-
-                <!-- Qarzlar -->
-                <div class="section-card">
-                    <h5 class="mb-3"><i class="bi bi-hourglass-split"></i> Qarzlar</h5>
-
-                    <div th:each="d : ${debts}" class="card mb-2 border-0 shadow-sm bg-light">
-                        <div class="card-body p-3">
-                            <div class="d-flex justify-content-between">
-                                <h6 class="mb-1 fw-bold" th:text="${d.lenderName}">John</h6>
-                                <span class="badge rounded-pill"
-                                    th:classappend="${d.status == 'Unpaid' ? 'badge-unpaid' : 'badge-paid'}"
-                                    th:text="${d.status == 'Unpaid' ? 'To''lanmagan' : 'To''langan'}">Status</span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center mt-2">
-                                <span class="text-danger fw-bold"
-                                    th:text="${#numbers.formatDecimal(d.amount, 1, 'WHITESPACE', 0, 'POINT')}">10
-                                    000</span>
-                                <div>
-                                    <a th:if="${d.status == 'Unpaid'}" th:href="@{/debts/pay/{id}(id=${d.id})}"
-                                        class="btn btn-sm btn-success py-0 px-2"
-                                        onclick="return confirm('Qarz to\'landimi?')"><i class="bi bi-check"></i></a>
-                                    <a th:href="@{/debts/delete/{id}(id=${d.id})}" class="text-muted ms-2"><i
-                                            class="bi bi-trash"></i></a>
-                                </div>
-                            </div>
-                            <small class="text-muted d-block mt-1" style="font-size: 0.75rem;">
-                                Qaytarish: <span
-                                    th:text="${#temporals.format(d.returnDate, 'dd.MM.yyyy')}">01.01.2024</span>
-                            </small>
-                        </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Kategoriya</label>
+                        <select id="editCategorySelect" name="category" class="form-select" required></select>
                     </div>
 
-                    <hr>
-                    <button class="btn btn-outline-secondary w-100 btn-sm" type="button" onclick="toggleDebtForm()">
-                        + Yangi Qarz
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Tavsif</label>
+                        <input type="text" id="editDescInput" name="description" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Sana</label>
+                        <input type="text" id="editDatePicker" name="date" class="form-control" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 rounded-3 fw-bold">
+                        <i class="bi bi-save me-1"></i> O'zgarishlarni saqlash
                     </button>
-
-                    <div class="mt-3" id="debtForm" style="display: none;">
-                        <form th:action="@{/debts/add}" th:object="${debt}" method="post">
-                            <input type="text" class="form-control mb-2 form-control-sm" th:field="*{lenderName}"
-                                placeholder="Kimdan/Kimga" required>
-                            <input type="number" class="form-control mb-2 form-control-sm" th:field="*{amount}"
-                                placeholder="Summa" required>
-                            <div class="row g-1">
-                                <div class="col-6"><input type="date" class="form-control form-control-sm"
-                                        th:field="*{loanDate}" required></div>
-                                <div class="col-6"><input type="date" class="form-control form-control-sm"
-                                        th:field="*{returnDate}" required></div>
-                            </div>
-                            <button type="submit" class="btn btn-dark w-100 btn-sm mt-2">Qo'shish</button>
-                        </form>
-                    </div>
-                </div>
-
+                </form>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- Limit Modal -->
-    <div class="modal fade" id="limitModal" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Budjet Limiti O'rnatish</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+<!-- MODAL 3: Add Monthly Budget Limit -->
+<div class="modal fade" id="limitModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Oylik Budjet Limiti</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body pt-3">
+                <form id="limitForm" th:action="@{/limits/add}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Kategoriya</label>
+                        <select id="limitCatSelect" name="category" class="form-select" required onchange="toggleCustomLimitCat(this)">
+                            <option th:each="c : ${expenseCategories}" th:value="${c}" th:text="${c}"></option>
+                            <option value="__CUSTOM__">+ Boshqa (yangi nom yozish)</option>
+                        </select>
+                        <input type="text" id="customLimitCat" class="form-control mt-2" placeholder="Yangi kategoriya nomi..." style="display:none;">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Oylik Limit (so'm)</label>
+                        <input type="text" id="limitAmountInput" name="limitAmount" class="form-control form-control-lg fw-bold tabular"
+                               placeholder="Masalan: 1 500 000" inputmode="numeric" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2 rounded-3 fw-bold">Saqlash</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL 4: Add Debt -->
+<div class="modal fade" id="debtModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Yangi Qarz Qo'shish</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body pt-3">
+                <form id="addDebtForm" th:action="@{/debts/add}" method="post">
+                    <div class="type-toggle">
+                        <input type="radio" name="debtType" id="debtTaken" value="TAKEN" checked>
+                        <label for="debtTaken">Men qarzdorman</label>
+                        <input type="radio" name="debtType" id="debtGiven" value="GIVEN">
+                        <label for="debtGiven">Menga qarzdor</label>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Shaxs / Tashkilot nomi</label>
+                        <input type="text" name="lenderName" class="form-control" placeholder="Masalan: Aziz aka" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Summa (so'm)</label>
+                        <input type="text" id="debtAmountInput" name="amount" class="form-control form-control-lg fw-bold tabular"
+                               placeholder="Masalan: 500 000" inputmode="numeric" required>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Olingan/Berilgan sana</label>
+                            <input type="date" name="loanDate" class="form-control" th:value="${todayIso}" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Qaytarish sanasi</label>
+                            <input type="date" name="returnDate" class="form-control" th:value="${todayIso}" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 rounded-3 fw-bold">Qo'shish</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL 5: Telegram Bot Connection -->
+<div class="modal fade" id="telegramModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold d-flex align-items-center gap-2">
+                    <i class="bi bi-telegram text-info"></i> Telegram Bot (@<span th:text="${telegramBotUsername}">financeyeta_bot</span>)
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body pt-3">
+                <div th:if="${telegramLinked}" class="p-3 rounded-4 mb-3" style="background: var(--emerald-soft);">
+                    <div class="fw-bold text-success mb-1"><i class="bi bi-check-circle-fill me-1"></i> Akkauntingiz botga ulangan!</div>
+                    <div class="small">Telegram'dan <code>Tushlik 45 ming</code> yoki <code>Oylik 5 mln</code> deb yozsangiz, shu yerda darhol ko'rinadi.</div>
                 </div>
-                <div class="modal-body">
-                    <form th:action="@{/limits/add}" th:object="${newLimit}" method="post">
-                        <div class="mb-3">
-                            <label class="form-label">Kategoriya</label>
-                            <input type="text" class="form-control" th:field="*{category}"
-                                placeholder="Masalan: Oziq-ovqat" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Oylik Limit (so'm)</label>
-                            <input type="number" class="form-control" th:field="*{limitAmount}" required>
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100">Saqlash</button>
+                <div th:unless="${telegramLinked}" class="p-3 rounded-4 mb-3" style="background: var(--primary-soft);">
+                    <div class="fw-bold mb-1">1 bosishda parolsiz ulang!</div>
+                    <div class="small">Quyidagi tugmani bosing — Telegram ochiladi va <strong>Start</strong> tugmasini bosishingiz bilan akkauntingiz avtomatik ulanadi.</div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button th:unless="${telegramLinked}" type="button" class="btn btn-primary py-2 rounded-3 fw-bold" id="connectTgBtn" onclick="connectTelegramOneClick()">
+                        <i class="bi bi-telegram me-1"></i> Telegram botni 1 bosishda ulash
+                    </button>
+                    <a th:if="${telegramLinked}" th:href="|https://t.me/${telegramBotUsername}|" target="_blank" rel="noopener"
+                       class="btn btn-primary py-2 rounded-3 fw-bold">
+                        <i class="bi bi-telegram me-1"></i> Botni ochish
+                    </a>
+                    <form th:if="${telegramLinked}" th:action="@{/telegram/unlink}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-outline-danger w-100 py-2 rounded-3 fw-semibold">
+                            <i class="bi bi-x-circle me-1"></i> Botni uzish
+                        </button>
                     </form>
                 </div>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- Flatpickr JS -->
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <!-- Cleave.js -->
-    <script src="https://cdn.jsdelivr.net/npm/cleave.js@1.6.0/dist/cleave.min.js"></script>
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/cleave.js@1.6.0/dist/cleave.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-    <!-- 1. Pure JS (No Thymeleaf Conflict) - Clock, UI -->
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            // A. Real-time Clock (Uzbek) - SAFE JAVASCRIPT
-            function updateClock() {
-                const now = new Date();
-                const months = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentyabr", "oktyabr", "noyabr", "dekabr"];
-                const weekDays = ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"];
+<script th:inline="javascript">
+/*<![CDATA[*/
+    const EXPENSE_CATEGORIES = /*[[${expenseCategories}]]*/ [];
+    const INCOME_CATEGORIES = /*[[${incomeCategories}]]*/ [];
+    const EXPENSE_BY_CATEGORY = /*[[${expenseByCategory}]]*/ [];
+    const CHART_STATS = /*[[${chartStats}]]*/ [];
+    const TOAST_SUCCESS = /*[[${toastSuccess}]]*/ null;
+    const TOAST_INFO = /*[[${toastInfo}]]*/ null;
+/*]]>*/
+</script>
 
-                const day = now.getDate();
-                const month = months[now.getMonth()];
-                const weekDay = weekDays[now.getDay()];
-                const hours = String(now.getHours()).padStart(2, '0');
-                const minutes = String(now.getMinutes()).padStart(2, '0');
+<script>
+    // Category icon & color palette
+    const CAT_META = {
+        "Oziq-ovqat":        { icon: "bi-basket2-fill", bg: "rgba(249,115,22,0.14)", color: "#f97316" },
+        "Transport":         { icon: "bi-car-front-fill", bg: "rgba(59,130,246,0.14)", color: "#3b82f6" },
+        "Kommunal":          { icon: "bi-house-fill", bg: "rgba(139,92,246,0.14)", color: "#8b5cf6" },
+        "Aloqa va Internet": { icon: "bi-wifi", bg: "rgba(6,182,212,0.14)", color: "#06b6d4" },
+        "Kiyim-kechak":      { icon: "bi-bag-fill", bg: "rgba(236,72,153,0.14)", color: "#ec4899" },
+        "Sog'liq":           { icon: "bi-heart-pulse-fill", bg: "rgba(239,68,68,0.14)", color: "#ef4444" },
+        "Ta'lim":            { icon: "bi-mortarboard-fill", bg: "rgba(99,102,241,0.14)", color: "#6366f1" },
+        "O'yin-kulgi":       { icon: "bi-controller", bg: "rgba(168,85,247,0.14)", color: "#a855f7" },
+        "Sovg'a va Xayriya": { icon: "bi-gift-fill", bg: "rgba(244,63,94,0.14)", color: "#f43f5e" },
+        "Qarz to'lovi":      { icon: "bi-credit-card-fill", bg: "rgba(217,119,6,0.14)", color: "#d97706" },
+        "Oylik / Maosh":     { icon: "bi-briefcase-fill", bg: "rgba(16,185,129,0.15)", color: "#10b981" },
+        "Biznes / Frilans":  { icon: "bi-laptop-fill", bg: "rgba(5,150,105,0.15)", color: "#059669" },
+        "Qarz qaytishi":     { icon: "bi-arrow-down-left-circle-fill", bg: "rgba(20,184,166,0.15)", color: "#14b8a6" },
+        "Daromad":           { icon: "bi-cash-coin", bg: "rgba(34,197,94,0.15)", color: "#22c55e" }
+    };
+    const CHART_COLORS = ['#3b82f6', '#f97316', '#ef4444', '#8b5cf6', '#10b981', '#ec4899', '#06b6d4', '#f59e0b', '#6366f1', '#64748b'];
 
-                // Format: "28-yanvar, chorshanba, 13:13"
-                // Using simple concatenation to be safe from any parser
-                const fullDateString = day + "-" + month + ", " + weekDay + ", " + hours + ":" + minutes;
+    let barChartInst = null;
+    let pieChartInst = null;
+    let addAmountCleave, editAmountCleave, limitAmountCleave, debtAmountCleave;
+    let editDateFp;
 
-                const clockEl = document.getElementById('live-clock');
-                if (clockEl) {
-                    clockEl.innerText = fullDateString;
-                    clockEl.style.fontWeight = "bold";
-                    // Responsive font size
-                    if (window.innerWidth < 576) {
-                        clockEl.style.fontSize = "0.8rem";
-                    } else {
-                        clockEl.style.fontSize = "1.1rem";
-                    }
-                    clockEl.style.color = "#333";
-                }
-            }
-            setInterval(updateClock, 1000);
-            updateClock();
+    function fmtUzs(n) {
+        return Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    }
 
-            // Re-implementing without comment blocks for actual execution if outside th:inline
-            // Since this is in a normal script tag, we don't strictly need /*[[*/ but user requested it.
-            // However, inside a normal <script>, /*...*/ is a comment. 
-            // The user said "JavaScript kodini Thymeleaf bilan to'qnashmasligi uchun /*[[...]]*/ ichiga ehtiyotkorlik bilan joylashtir."
-            // This strongly suggests they want it in a th:inline="javascript" block or they think it is one. 
-            // But this specific block is NOT th:inline="javascript". 
-            // If I put it in comments here, it won't run. 
-            // I will move this logic to the th:inline block below or just write it normally here but be careful.
-            // Requirement 3 says: "JavaScript orqali soatni har soniyada yangila... joylashtir."
-            // I will put it in the th:inline block to be safe and strictly follow the "inside /*[[...]]*/" instruction which works there.
+    // 1. Uzbek Live Clock
+    function updateClock() {
+        const now = new Date();
+        const months = ["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentyabr","oktyabr","noyabr","dekabr"];
+        const h = String(now.getHours()).padStart(2, '0');
+        const m = String(now.getMinutes()).padStart(2, '0');
+        const el = document.getElementById('live-clock');
+        if (el) el.textContent = now.getDate() + '-' + months[now.getMonth()] + ', ' + h + ':' + m;
+    }
 
-            // REMOVING OLD CLOCK LOGIC FROM HERE
+    // 2. Theme & Privacy
+    function syncThemeIcon() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const icon = document.getElementById('themeIcon');
+        if (icon) icon.className = isDark ? 'bi bi-sun-fill text-warning' : 'bi bi-moon-stars';
+    }
 
-            // B. Flatpickr
-            flatpickr("#datePicker", {
-                dateFormat: "Y-m-d",
-                altInput: true,
-                altFormat: "d-m-Y",
-                defaultDate: "today",
-                locale: {
-                    firstDayOfWeek: 1
-                }
-            });
+    function toggleTheme() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (isDark) {
+            document.documentElement.removeAttribute('data-theme');
+            localStorage.setItem('ft_theme', 'light');
+        } else {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            localStorage.setItem('ft_theme', 'dark');
+        }
+        syncThemeIcon();
+        renderCharts();
+    }
 
-            // C. Cleave.js
-            new Cleave('#amountInput', {
-                numeral: true,
-                numeralThousandsGroupStyle: 'thousand',
-                delimiter: ' ',
-                numeralDecimalScale: 2
-            });
+    function togglePrivacy() {
+        document.body.classList.toggle('privacy-mode');
+        const hidden = document.body.classList.contains('privacy-mode');
+        localStorage.setItem('ft_privacy', hidden ? '1' : '0');
+        document.getElementById('privacyIcon').className = hidden ? 'bi bi-eye-slash-fill' : 'bi bi-eye';
+    }
 
-            // D. Form Submission
-            document.querySelector('form[action$="/add"]').addEventListener('submit', function (e) {
-                const amountInput = document.getElementById('amountInput');
-                amountInput.value = amountInput.value.replace(/\s/g, '');
-            });
+    // 3. Category Icons Hydration
+    function hydrateCategoryIcons() {
+        document.querySelectorAll('.tx-cat-icon').forEach(el => {
+            const cat = el.getAttribute('data-cat') || '';
+            const type = el.getAttribute('data-type') || 'Expense';
+            const meta = CAT_META[cat] || (type === 'Income'
+                ? { icon: 'bi-cash-coin', bg: 'rgba(16,185,129,0.14)', color: '#10b981' }
+                : { icon: 'bi-grid-fill', bg: 'rgba(100,116,139,0.14)', color: '#64748b' });
+            el.style.background = meta.bg;
+            el.style.color = meta.color;
+            el.innerHTML = '<i class="bi ' + meta.icon + '"></i>';
         });
+    }
 
-        // Toggle Form
-        function toggleDebtForm() {
-            var form = document.getElementById('debtForm');
-            if (form.style.display === 'none') {
-                form.style.display = 'block';
-            } else {
-                form.style.display = 'none';
+    // 4. Category Select Sync for Add & Edit Modals
+    function syncCategoryOptions(mode, selectedVal) {
+        const isIncome = document.getElementById(mode + 'TypeIncome').checked;
+        const select = document.getElementById(mode + 'CategorySelect');
+        const list = isIncome ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+        select.innerHTML = '';
+        list.forEach(cat => {
+            const opt = document.createElement('option');
+            opt.value = cat;
+            opt.textContent = cat;
+            select.appendChild(opt);
+        });
+        if (selectedVal) {
+            if (![...select.options].some(o => o.value === selectedVal)) {
+                const extra = document.createElement('option');
+                extra.value = selectedVal;
+                extra.textContent = selectedVal;
+                select.appendChild(extra);
             }
+            select.value = selectedVal;
+        }
+    }
+
+    function openAddTxModal(type) {
+        document.getElementById(type === 'Income' ? 'addTypeIncome' : 'addTypeExpense').checked = true;
+        syncCategoryOptions('add');
+        const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('txModal'));
+        modal.show();
+        setTimeout(() => document.getElementById('addAmountInput').focus(), 250);
+    }
+
+    function addQuickAmount(inputId, delta) {
+        const inp = document.getElementById(inputId);
+        const curr = parseFloat((inp.value || '0').replace(/\s+/g, '')) || 0;
+        const next = curr + delta;
+        if (inputId === 'addAmountInput' && addAmountCleave) {
+            addAmountCleave.setRawValue(String(next));
+        } else {
+            inp.value = next;
+        }
+    }
+
+    function toggleCustomLimitCat(sel) {
+        const custom = document.getElementById('customLimitCat');
+        if (sel.value === '__CUSTOM__') {
+            custom.style.display = 'block';
+            custom.required = true;
+            custom.focus();
+        } else {
+            custom.style.display = 'none';
+            custom.required = false;
+        }
+    }
+
+    function switchDebtTab(tab) {
+        const isTaken = tab === 'taken';
+        document.getElementById('tabTakenBtn').classList.toggle('active', isTaken);
+        document.getElementById('tabGivenBtn').classList.toggle('active', !isTaken);
+        document.getElementById('debtListTaken').style.display = isTaken ? 'block' : 'none';
+        document.getElementById('debtListGiven').style.display = isTaken ? 'none' : 'block';
+    }
+
+    // 5. 1-Click Telegram Deep Link
+    async function connectTelegramOneClick() {
+        const btn = document.getElementById('connectTgBtn');
+        const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Havola yaratilmoqda...';
+        try {
+            const res = await fetch('/telegram/link', {
+                method: 'POST',
+                headers: { [csrfHeader]: csrfToken }
+            });
+            const data = await res.json();
+            if (data.url) {
+                window.open(data.url, '_blank', 'noopener');
+            }
+        } catch (e) {
+            Swal.fire({ icon: 'error', title: 'Xatolik', text: 'Havola yaratib bo\'lmadi.' });
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-telegram me-1"></i> Telegram botni 1 bosishda ulash';
+        }
+    }
+
+    // 6. Charts (Theme-Aware)
+    function renderCharts() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const gridColor = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.06)';
+        const textColor = isDark ? '#94a3b8' : '#64748b';
+
+        // Bar Chart
+        const barCanvas = document.getElementById('barChart');
+        if (barCanvas) {
+            if (barChartInst) barChartInst.destroy();
+            barChartInst = new Chart(barCanvas.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: CHART_STATS.map(r => r[0]),
+                    datasets: [
+                        {
+                            label: 'Daromad',
+                            data: CHART_STATS.map(r => r[1]),
+                            backgroundColor: '#10b981',
+                            borderRadius: 6,
+                            maxBarThickness: 26
+                        },
+                        {
+                            label: 'Xarajat',
+                            data: CHART_STATS.map(r => r[2]),
+                            backgroundColor: '#ef4444',
+                            borderRadius: 6,
+                            maxBarThickness: 26
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { labels: { color: textColor, usePointStyle: true, boxWidth: 8 } },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ctx.dataset.label + ': ' + fmtUzs(ctx.raw) + " so'm"
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: gridColor },
+                            ticks: {
+                                color: textColor,
+                                callback: v => v >= 1000000 ? (v / 1000000).toFixed(1) + 'M' : (v >= 1000 ? (v / 1000) + 'k' : v)
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: textColor, maxRotation: 0, autoSkip: true, maxTicksLimit: 10 }
+                        }
+                    }
+                }
+            });
         }
 
-        // Tooltips
-        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
-        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-            return new bootstrap.Tooltip(tooltipTriggerEl)
-        })
-    </script>
+        // Doughnut Chart + Percentage Breakdown
+        const pieCanvas = document.getElementById('pieChart');
+        if (pieCanvas && EXPENSE_BY_CATEGORY.length > 0) {
+            if (pieChartInst) pieChartInst.destroy();
+            const labels = EXPENSE_BY_CATEGORY.map(i => i[0]);
+            const values = EXPENSE_BY_CATEGORY.map(i => Number(i[1]) || 0);
+            const total = values.reduce((a, b) => a + b, 0) || 1;
+            const colors = labels.map((_, idx) => CHART_COLORS[idx % CHART_COLORS.length]);
 
-    <!-- 2. Thymeleaf Enabled Script (For Data Injection) -->
-    <!-- 2. Thymeleaf Enabled Script (For Data Injection & Clock) -->
-    <script th:inline="javascript">
-        /*<![CDATA[*/
-        // 1. PIE CHART DATA
-        const expenseData = /*[[${expenseByCategory}]]*/[];
-        const pieLabels = expenseData.map(item => item[0]);
-        const pieValues = expenseData.map(item => item[1]);
-
-        const pieCtx = document.getElementById('pieChart').getContext('2d');
-        new Chart(pieCtx, {
-            type: 'doughnut',
-            data: {
-                labels: pieLabels,
-                datasets: [{
-                    data: pieValues,
-                    backgroundColor: [
-                        '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'
-                    ],
-                    borderWidth: 0
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { position: 'right', labels: { boxWidth: 10 } }
-                }
-            }
-        });
-
-        // 2. BAR CHART DATA
-        const historyData = /*[[${last7DaysStats}]]*/[];
-        const barLabels = historyData.map(item => item[0]);
-        const incomeValues = historyData.map(item => item[1]);
-        const expenseValues = historyData.map(item => item[2]);
-
-        const barCtx = document.getElementById('barChart').getContext('2d');
-        new Chart(barCtx, {
-            type: 'bar',
-            data: {
-                labels: barLabels,
-                datasets: [
-                    {
-                        label: 'Daromad',
-                        data: incomeValues,
-                        backgroundColor: '#38ef7d',
-                        borderRadius: 5
-                    },
-                    {
-                        label: 'Xarajat',
-                        data: expenseValues,
-                        backgroundColor: '#ff6b6b',
-                        borderRadius: 5
+            pieChartInst = new Chart(pieCanvas.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: colors,
+                        borderWidth: 0,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '72%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ctx.label + ': ' + fmtUzs(ctx.raw) + " so'm (" + Math.round((ctx.raw / total) * 100) + '%)'
+                            }
+                        }
                     }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: { beginAtZero: true, grid: { color: '#f0f0f0' } },
-                    x: { grid: { display: false } }
                 }
+            });
+
+            const listEl = document.getElementById('catBreakdownList');
+            if (listEl) {
+                listEl.innerHTML = labels.map((lbl, idx) => {
+                    const pct = Math.round((values[idx] / total) * 100);
+                    return `<div class="cat-row">
+                        <div class="d-flex align-items-center gap-2 min-w-0">
+                            <span class="cat-dot" style="background:${colors[idx]}"></span>
+                            <span class="text-truncate fw-semibold">${lbl}</span>
+                        </div>
+                        <div class="text-end text-nowrap tabular">
+                            <span class="text-muted me-2">${pct}%</span>
+                            <strong class="money-val">${fmtUzs(values[idx])}</strong>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+        }
+    }
+
+    // Init on DOM ready
+    document.addEventListener('DOMContentLoaded', function () {
+        syncThemeIcon();
+        if (localStorage.getItem('ft_privacy') === '1') {
+            document.body.classList.add('privacy-mode');
+            document.getElementById('privacyIcon').className = 'bi bi-eye-slash-fill';
+        }
+
+        updateClock();
+        setInterval(updateClock, 15000);
+        hydrateCategoryIcons();
+        syncCategoryOptions('add');
+        renderCharts();
+
+        // Flatpickr & Cleave
+        flatpickr('#addDatePicker', { dateFormat: 'Y-m-d', altInput: true, altFormat: 'd.m.Y', locale: { firstDayOfWeek: 1 } });
+        editDateFp = flatpickr('#editDatePicker', { dateFormat: 'Y-m-d', altInput: true, altFormat: 'd.m.Y', locale: { firstDayOfWeek: 1 } });
+
+        const cleaveOpts = { numeral: true, numeralThousandsGroupStyle: 'thousand', delimiter: ' ', numeralDecimalScale: 0 };
+        addAmountCleave = new Cleave('#addAmountInput', cleaveOpts);
+        editAmountCleave = new Cleave('#editAmountInput', cleaveOpts);
+        limitAmountCleave = new Cleave('#limitAmountInput', cleaveOpts);
+        debtAmountCleave = new Cleave('#debtAmountInput', cleaveOpts);
+
+        // Strip formatting spaces before submit
+        [
+            ['addTxForm', 'addAmountInput'],
+            ['editTxForm', 'editAmountInput'],
+            ['limitForm', 'limitAmountInput'],
+            ['addDebtForm', 'debtAmountInput']
+        ].forEach(([formId, inpId]) => {
+            const form = document.getElementById(formId);
+            if (form) {
+                form.addEventListener('submit', function () {
+                    const inp = document.getElementById(inpId);
+                    if (inp) inp.value = inp.value.replace(/\s+/g, '');
+                    if (formId === 'limitForm') {
+                        const sel = document.getElementById('limitCatSelect');
+                        const custom = document.getElementById('customLimitCat');
+                        if (sel.value === '__CUSTOM__' && custom.value.trim()) {
+                            const opt = document.createElement('option');
+                            opt.value = custom.value.trim();
+                            opt.selected = true;
+                            sel.appendChild(opt);
+                        }
+                    }
+                });
             }
         });
-        /*]]>*/
-    </script>
-</body>
 
+        // Edit transaction modal buttons
+        document.querySelectorAll('.edit-tx-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const id = this.dataset.id;
+                const type = this.dataset.type || 'Expense';
+                document.getElementById('editTxForm').action = '/edit/' + id;
+                document.getElementById(type === 'Income' ? 'editTypeIncome' : 'editTypeExpense').checked = true;
+                syncCategoryOptions('edit', this.dataset.category);
+                editAmountCleave.setRawValue(this.dataset.amount || '0');
+                document.getElementById('editDescInput').value = this.dataset.desc || '';
+                if (this.dataset.date) editDateFp.setDate(this.dataset.date, true);
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('editTxModal')).show();
+            });
+        });
+
+        // SweetAlert2 confirmation for POST actions (delete / pay debt)
+        document.querySelectorAll('.confirm-post-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const action = this.dataset.action;
+                const title = this.dataset.title || 'Tasdiqlaysizmi?';
+                const text = this.dataset.text || '';
+                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                Swal.fire({
+                    title: title,
+                    text: text,
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#2563eb',
+                    cancelButtonColor: '#64748b',
+                    confirmButtonText: 'Ha, tasdiqlayman',
+                    cancelButtonText: 'Bekor qilish',
+                    background: isDark ? '#111827' : '#ffffff',
+                    color: isDark ? '#f8fafc' : '#0f172a'
+                }).then(res => {
+                    if (res.isConfirmed) {
+                        const f = document.getElementById('actionPostForm');
+                        f.action = action;
+                        f.submit();
+                    }
+                });
+            });
+        });
+
+        // Flash Toasts
+        if (TOAST_SUCCESS || TOAST_INFO) {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: TOAST_SUCCESS ? 'success' : 'info',
+                title: TOAST_SUCCESS || TOAST_INFO,
+                showConfirmButton: false,
+                timer: 2800,
+                timerProgressBar: true,
+                background: isDark ? '#111827' : '#ffffff',
+                color: isDark ? '#f8fafc' : '#0f172a'
+            });
+        }
+
+        // Register PWA Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(() => {});
+        }
+    });
+</script>
+</body>
 </html>

@@ -24,7 +24,9 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/register", "/login", "/error", "/api/telegram/webhook", "/css/**", "/js/**", "/images/**").permitAll()
+                        .requestMatchers("/register", "/login", "/error", "/api/telegram/webhook",
+                                "/manifest.json", "/sw.js", "/icons/**", "/favicon.ico",
+                                "/css/**", "/js/**", "/images/**").permitAll()
                         .anyRequest().authenticated())
                 .csrf(csrf -> csrf
                         .ignoringRequestMatchers("/api/telegram/webhook"))
