@@ -360,6 +360,39 @@ public class MessageParserService {
         }
     }
 
+    public List<ParsedTransaction> parseWithGeminiImage(byte[] imageBytes, String mimeType, String caption) {
+        if (!isGeminiEnabled() || imageBytes == null || imageBytes.length == 0) {
+            return List.of();
+        }
+        try {
+            String base64Img = Base64.getEncoder().encodeToString(imageBytes);
+            String resolvedMime = (mimeType != null && !mimeType.isBlank()) ? mimeType : "image/jpeg";
+            String captionNote = (caption != null && !caption.isBlank()) ? ("\nFoydalanuvchi izohi: " + caption) : "";
+            String prompt = buildGeminiPrompt()
+                    + "\n\nQuyidagi chek (kvitansiya) yoki to'lov skrinshoti rasmidan yakuniy to'langan umumiy summani (JAMI / ИТОГО / TOTAL), do'kon yoki xizmat nomini va mos kategoriyani aniqlab bitta JSON element (massiv ichida) qaytargin."
+                    + captionNote;
+            Map<String, Object> body = Map.of(
+                    "contents", List.of(Map.of(
+                            "parts", List.of(
+                                    Map.of("text", prompt),
+                                    Map.of("inline_data", Map.of(
+                                            "mime_type", resolvedMime,
+                                            "data", base64Img
+                                    ))
+                            )
+                    )),
+                    "generationConfig", Map.of(
+                            "temperature", 0.1,
+                            "responseMimeType", "application/json"
+                    )
+            );
+            return callGeminiWithFallback(body);
+        } catch (Exception e) {
+            log.warn("Gemini receipt OCR failed: {}", e.getMessage());
+            return List.of();
+        }
+    }
+
     private String buildGeminiPrompt() {
         LocalDate today = LocalDate.now(TASHKENT_ZONE);
         return "Sen shaxsiy moliya (Finance Tracker) yordamchisisisan. Bugungi sana (Toshkent vaqti): " + today + ".\n"

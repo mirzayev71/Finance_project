@@ -1,14 +1,12 @@
 package com.jorabek.finance_tracker.controller;
 
+import com.jorabek.finance_tracker.dto.BudgetStatusDTO;
+import com.jorabek.finance_tracker.dto.WalletViewDTO;
 import com.jorabek.finance_tracker.entity.CategoryLimit;
 import com.jorabek.finance_tracker.entity.Debt;
 import com.jorabek.finance_tracker.entity.Transaction;
 import com.jorabek.finance_tracker.entity.User;
-import com.jorabek.finance_tracker.service.DebtService;
-import com.jorabek.finance_tracker.service.ExcelExportService;
-import com.jorabek.finance_tracker.service.MessageParserService;
-import com.jorabek.finance_tracker.service.TelegramBotService;
-import com.jorabek.finance_tracker.service.TransactionService;
+import com.jorabek.finance_tracker.service.*;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -34,17 +32,35 @@ public class TransactionController {
     private final DebtService debtService;
     private final TelegramBotService telegramBotService;
     private final ExcelExportService excelExportService;
+    private final WalletService walletService;
+    private final CurrencyService currencyService;
+    private final SavingsGoalService savingsGoalService;
+    private final RecurringPaymentService recurringPaymentService;
+    private final AiAdvisorService aiAdvisorService;
+    private final UserService userService;
 
     @Autowired
     public TransactionController(
             TransactionService transactionService,
             DebtService debtService,
             TelegramBotService telegramBotService,
-            ExcelExportService excelExportService) {
+            ExcelExportService excelExportService,
+            WalletService walletService,
+            CurrencyService currencyService,
+            SavingsGoalService savingsGoalService,
+            RecurringPaymentService recurringPaymentService,
+            AiAdvisorService aiAdvisorService,
+            UserService userService) {
         this.transactionService = transactionService;
         this.debtService = debtService;
         this.telegramBotService = telegramBotService;
         this.excelExportService = excelExportService;
+        this.walletService = walletService;
+        this.currencyService = currencyService;
+        this.savingsGoalService = savingsGoalService;
+        this.recurringPaymentService = recurringPaymentService;
+        this.aiAdvisorService = aiAdvisorService;
+        this.userService = userService;
     }
 
     private YearMonth parseMonth(String monthParam) {
@@ -76,8 +92,9 @@ public class TransactionController {
         List<Transaction> periodTransactions = transactionService.getTransactionsByDateRange(range[0], range[1], sortBy, direction);
         List<Transaction> filteredTransactions = transactionService.filterTransactions(periodTransactions, typeFilter, categoryFilter, searchQuery);
 
-        // Overall real wallet balance (all time)
-        double overallBalance = transactionService.getBalance();
+        // Multi-wallet balances & consolidated net worth in UZS (using live CBU USD rate)
+        List<WalletViewDTO> wallets = walletService.getWalletViews(currentUser);
+        double overallBalanceUzs = wallets.stream().mapToDouble(WalletViewDTO::getBalanceInUzs).sum();
 
         // Period KPIs
         double periodIncome = transactionService.sumByType(periodTransactions, "Income");
@@ -85,7 +102,7 @@ public class TransactionController {
         double periodNet = periodIncome - periodExpense;
         int savingsRate = periodIncome > 0 ? (int) Math.round(((periodIncome - periodExpense) / periodIncome) * 100.0) : 0;
 
-        // Previous month delta (when viewing monthly)
+        // Previous month delta
         Integer incomeChangePct = null;
         Integer expenseChangePct = null;
         if ("month".equalsIgnoreCase(period)) {
@@ -105,10 +122,19 @@ public class TransactionController {
         List<Object[]> expenseByCategory = transactionService.getExpenseByCategoryForTransactions(periodTransactions);
         List<Object[]> chartStats = transactionService.getChartDataForPeriod(period, selectedMonth, periodTransactions);
 
-        // Model attributes — User & Telegram
+        // User, Telegram & AI
         model.addAttribute("username", currentUser.getUsername());
         model.addAttribute("telegramLinked", telegramBotService.isUserLinked(currentUser));
         model.addAttribute("telegramBotUsername", telegramBotService.getBotUsername());
+        model.addAttribute("geminiEnabled", aiAdvisorService.isGeminiEnabled());
+
+        // Wallets, Currency, Goals, Recurring
+        model.addAttribute("wallets", wallets);
+        model.addAttribute("usdRateFormatted", currencyService.getFormattedUsdRate());
+        model.addAttribute("usdRateRaw", currencyService.getUsdRate());
+        model.addAttribute("usdRateDate", currencyService.getRateDate());
+        model.addAttribute("goals", savingsGoalService.getAllGoals());
+        model.addAttribute("recurringPayments", recurringPaymentService.getAllActive());
 
         // Period & Filters
         model.addAttribute("period", period);
@@ -124,7 +150,7 @@ public class TransactionController {
         model.addAttribute("reverseDirection", "asc".equalsIgnoreCase(direction) ? "desc" : "asc");
 
         // Formatted KPIs
-        model.addAttribute("formattedBalance", transactionService.formatClean(overallBalance));
+        model.addAttribute("formattedBalance", transactionService.formatClean(overallBalanceUzs));
         model.addAttribute("formattedPeriodNet", transactionService.formatClean(periodNet));
         model.addAttribute("periodNetPositive", periodNet >= 0);
         model.addAttribute("formattedIncome", transactionService.formatClean(periodIncome));
@@ -162,16 +188,25 @@ public class TransactionController {
         return "index";
     }
 
+    // ================== TRANSACTIONS ==================
+
     @PostMapping("/add")
-    public String addTransaction(@ModelAttribute Transaction transaction, RedirectAttributes ra) {
-        transactionService.saveTransaction(transaction);
+    public String addTransaction(
+            @ModelAttribute Transaction transaction,
+            @RequestParam(value = "walletId", required = false) Long walletId,
+            RedirectAttributes ra) {
+        transactionService.saveTransaction(transaction, walletId);
         ra.addFlashAttribute("toastSuccess", "Tranzaksiya muvaffaqiyatli saqlandi!");
         return "redirect:/";
     }
 
     @PostMapping("/edit/{id}")
-    public String editTransaction(@PathVariable Long id, @ModelAttribute Transaction transaction, RedirectAttributes ra) {
-        transactionService.updateTransaction(id, transaction);
+    public String editTransaction(
+            @PathVariable Long id,
+            @ModelAttribute Transaction transaction,
+            @RequestParam(value = "walletId", required = false) Long walletId,
+            RedirectAttributes ra) {
+        transactionService.updateTransaction(id, transaction, walletId);
         ra.addFlashAttribute("toastSuccess", "Tranzaksiya yangilandi!");
         return "redirect:/";
     }
@@ -189,6 +224,115 @@ public class TransactionController {
         ra.addFlashAttribute("toastInfo", "Tranzaksiya o'chirildi.");
         return "redirect:/";
     }
+
+    // ================== WALLETS & TRANSFERS ==================
+
+    @PostMapping("/wallets/add")
+    public String addWallet(
+            @RequestParam("name") String name,
+            @RequestParam(value = "walletType", defaultValue = "CARD") String walletType,
+            @RequestParam(value = "currency", defaultValue = "UZS") String currency,
+            @RequestParam(value = "initialBalance", defaultValue = "0") Double initialBalance,
+            RedirectAttributes ra) {
+        walletService.createWallet(name, walletType, currency, initialBalance);
+        ra.addFlashAttribute("toastSuccess", "Yangi hamyon qo'shildi!");
+        return "redirect:/#wallets-section";
+    }
+
+    @PostMapping("/wallets/transfer")
+    public String transferBetweenWallets(
+            @RequestParam("fromWalletId") Long fromWalletId,
+            @RequestParam("toWalletId") Long toWalletId,
+            @RequestParam("amount") Double amount,
+            @RequestParam(value = "customRate", required = false) Double customRate,
+            @RequestParam(value = "note", required = false) String note,
+            RedirectAttributes ra) {
+        boolean ok = walletService.transfer(fromWalletId, toWalletId, amount, customRate, note);
+        if (ok) {
+            ra.addFlashAttribute("toastSuccess", "Hamyonlar o'rtasida o'tkazma bajarildi!");
+        } else {
+            ra.addFlashAttribute("toastInfo", "O'tkazma bajarilmadi: turli hamyonlar va musbat summa kiriting.");
+        }
+        return "redirect:/#wallets-section";
+    }
+
+    @PostMapping("/wallets/delete/{id}")
+    public String deleteWallet(@PathVariable Long id, RedirectAttributes ra) {
+        boolean ok = walletService.deleteWallet(id);
+        ra.addFlashAttribute("toastInfo", ok ? "Hamyon o'chirildi." : "Kamida 1 ta hamyon qolishi kerak.");
+        return "redirect:/#wallets-section";
+    }
+
+    // ================== SAVINGS GOALS ==================
+
+    @PostMapping("/goals/add")
+    public String addGoal(
+            @RequestParam("title") String title,
+            @RequestParam("targetAmount") Double targetAmount,
+            @RequestParam(value = "currentAmount", defaultValue = "0") Double currentAmount,
+            @RequestParam(value = "deadline", required = false) String deadlineStr,
+            @RequestParam(value = "icon", defaultValue = "bi-bullseye") String icon,
+            RedirectAttributes ra) {
+        LocalDate deadline = null;
+        if (deadlineStr != null && !deadlineStr.isBlank()) {
+            try { deadline = LocalDate.parse(deadlineStr.trim()); } catch (Exception ignored) {}
+        }
+        savingsGoalService.createGoal(title, targetAmount, currentAmount, deadline, icon);
+        ra.addFlashAttribute("toastSuccess", "Jamg'arma maqsadi yaratildi!");
+        return "redirect:/#goals-section";
+    }
+
+    @PostMapping("/goals/contribute/{id}")
+    public String contributeGoal(
+            @PathVariable Long id,
+            @RequestParam("amount") Double amount,
+            @RequestParam(value = "walletId", required = false) Long walletId,
+            RedirectAttributes ra) {
+        savingsGoalService.contribute(id, amount, walletId);
+        ra.addFlashAttribute("toastSuccess", "Maqsadga pul qo'shildi!");
+        return "redirect:/#goals-section";
+    }
+
+    @PostMapping("/goals/delete/{id}")
+    public String deleteGoal(@PathVariable Long id, RedirectAttributes ra) {
+        savingsGoalService.deleteGoal(id);
+        ra.addFlashAttribute("toastInfo", "Maqsad o'chirildi.");
+        return "redirect:/#goals-section";
+    }
+
+    // ================== RECURRING PAYMENTS ==================
+
+    @PostMapping("/recurring/add")
+    public String addRecurring(
+            @RequestParam("title") String title,
+            @RequestParam("amount") Double amount,
+            @RequestParam(value = "type", defaultValue = "Expense") String type,
+            @RequestParam(value = "category", defaultValue = "Kommunal") String category,
+            @RequestParam(value = "dayOfMonth", defaultValue = "1") Integer dayOfMonth,
+            RedirectAttributes ra) {
+        recurringPaymentService.create(title, amount, type, category, dayOfMonth);
+        ra.addFlashAttribute("toastSuccess", "Takroriy to'lov qo'shildi!");
+        return "redirect:/#recurring-section";
+    }
+
+    @PostMapping("/recurring/pay/{id}")
+    public String payRecurring(
+            @PathVariable Long id,
+            @RequestParam(value = "walletId", required = false) Long walletId,
+            RedirectAttributes ra) {
+        recurringPaymentService.markPaidNow(id, walletId);
+        ra.addFlashAttribute("toastSuccess", "Oylik to'lov tasdiqlandi va tranzaksiya yaratildi!");
+        return "redirect:/#recurring-section";
+    }
+
+    @PostMapping("/recurring/delete/{id}")
+    public String deleteRecurring(@PathVariable Long id, RedirectAttributes ra) {
+        recurringPaymentService.delete(id);
+        ra.addFlashAttribute("toastInfo", "Takroriy to'lov o'chirildi.");
+        return "redirect:/#recurring-section";
+    }
+
+    // ================== DEBTS & BUDGET LIMITS ==================
 
     @PostMapping("/debts/add")
     public String addDebt(@ModelAttribute Debt debt, RedirectAttributes ra) {
@@ -245,6 +389,50 @@ public class TransactionController {
         ra.addFlashAttribute("toastInfo", "Budjet limiti o'chirildi.");
         return "redirect:/#budget-section";
     }
+
+    // ================== AI ADVISOR & PROFILE ==================
+
+    @PostMapping("/api/ai/analyze")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> analyzeWithAi(
+            @RequestParam(value = "period", defaultValue = "month") String period,
+            @RequestParam(value = "month", required = false) String monthParam) {
+        User currentUser = transactionService.getCurrentUser();
+        YearMonth ym = parseMonth(monthParam);
+        LocalDate[] range = transactionService.resolveDateRange(period, ym);
+        List<Transaction> periodTxs = transactionService.getTransactionsByDateRange(range[0], range[1], "date", "desc");
+
+        double income = transactionService.sumByType(periodTxs, "Income");
+        double expense = transactionService.sumByType(periodTxs, "Expense");
+        double netWorth = walletService.getTotalNetWorthInUzs(currentUser);
+        double takenDebts = debtService.getTotalTakenUnpaid();
+        double givenDebts = debtService.getTotalGivenUnpaid();
+        List<Object[]> topCats = transactionService.getExpenseByCategoryForTransactions(periodTxs);
+        List<BudgetStatusDTO> budgets = transactionService.getBudgetStatusesForMonth(ym);
+
+        String label = "month".equalsIgnoreCase(period) ? transactionService.getMonthLabelUz(ym)
+                : ("week".equalsIgnoreCase(period) ? "Oxirgi 7 kun" : ("year".equalsIgnoreCase(period) ? ym.getYear() + "-yil" : "Barcha vaqt"));
+
+        return ResponseEntity.ok(aiAdvisorService.analyzeFinances(
+                label, income, expense, netWorth, takenDebts, givenDebts, topCats, budgets));
+    }
+
+    @PostMapping("/profile/change-password")
+    public String changePassword(
+            @RequestParam("currentPassword") String currentPassword,
+            @RequestParam("newPassword") String newPassword,
+            RedirectAttributes ra) {
+        User user = transactionService.getCurrentUser();
+        boolean ok = userService.changePassword(user, currentPassword, newPassword);
+        if (ok) {
+            ra.addFlashAttribute("toastSuccess", "Parol muvaffaqiyatli yangilandi!");
+        } else {
+            ra.addFlashAttribute("toastInfo", "Joriy parol noto'g'ri yoki yangi parol 4 ta belgidan kam.");
+        }
+        return "redirect:/";
+    }
+
+    // ================== EXPORTS & TELEGRAM ==================
 
     @GetMapping("/export/csv")
     public void exportToCsv(

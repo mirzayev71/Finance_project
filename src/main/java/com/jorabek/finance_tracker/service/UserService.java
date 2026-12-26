@@ -26,4 +26,16 @@ public class UserService {
     public boolean isUsernameTaken(String username) {
         return userRepository.findByUsername(username).isPresent();
     }
+
+    public boolean changePassword(User user, String currentPassword, String newPassword) {
+        if (user == null || currentPassword == null || newPassword == null || newPassword.length() < 4) {
+            return false;
+        }
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            return false;
+        }
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+        return true;
+    }
 }

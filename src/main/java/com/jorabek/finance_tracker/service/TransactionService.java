@@ -32,6 +32,7 @@ public class TransactionService {
             "O'yin-kulgi",
             "Sovg'a va Xayriya",
             "Qarz to'lovi",
+            "Jamg'arma",
             "Boshqa"
     );
 
@@ -55,17 +56,20 @@ public class TransactionService {
     private final CategoryLimitRepository categoryLimitRepository;
     private final UserRepository userRepository;
     private final TelegramBotService telegramBotService;
+    private final WalletService walletService;
 
     @Autowired
     public TransactionService(
             TransactionRepository transactionRepository,
             CategoryLimitRepository categoryLimitRepository,
             UserRepository userRepository,
-            TelegramBotService telegramBotService) {
+            TelegramBotService telegramBotService,
+            WalletService walletService) {
         this.transactionRepository = transactionRepository;
         this.categoryLimitRepository = categoryLimitRepository;
         this.userRepository = userRepository;
         this.telegramBotService = telegramBotService;
+        this.walletService = walletService;
     }
 
     public User getCurrentUser() {
@@ -163,6 +167,10 @@ public class TransactionService {
     }
 
     public Transaction saveTransaction(Transaction transaction) {
+        return saveTransaction(transaction, null);
+    }
+
+    public Transaction saveTransaction(Transaction transaction, Long walletId) {
         User user = getCurrentUser();
         if (transaction.getDate() == null) {
             transaction.setDate(LocalDate.now(MessageParserService.TASHKENT_ZONE));
@@ -172,6 +180,9 @@ public class TransactionService {
         }
         if (transaction.getDescription() != null) {
             transaction.setDescription(transaction.getDescription().trim());
+        }
+        if (walletId != null) {
+            walletService.findOwnedWallet(user, walletId).ifPresent(transaction::setWallet);
         }
         transaction.setUser(user);
         Transaction saved = transactionRepository.save(transaction);
@@ -186,7 +197,7 @@ public class TransactionService {
         return saved;
     }
 
-    public void updateTransaction(Long id, Transaction updated) {
+    public void updateTransaction(Long id, Transaction updated, Long walletId) {
         User currentUser = getCurrentUser();
         transactionRepository.findById(id)
                 .filter(t -> t.getUser() != null && t.getUser().getId().equals(currentUser.getId()))
@@ -203,6 +214,9 @@ public class TransactionService {
                     }
                     if (updated.getDate() != null) {
                         existing.setDate(updated.getDate());
+                    }
+                    if (walletId != null) {
+                        walletService.findOwnedWallet(currentUser, walletId).ifPresent(existing::setWallet);
                     }
                     transactionRepository.save(existing);
                 });
@@ -256,7 +270,7 @@ public class TransactionService {
                 if (t.getDate() == null || t.getAmount() == null) continue;
                 double[] arr = byDay.computeIfAbsent(t.getDate(), k -> new double[2]);
                 if ("Income".equalsIgnoreCase(t.getType())) arr[0] += t.getAmount();
-                else arr[1] += t.getAmount();
+                else if ("Expense".equalsIgnoreCase(t.getType())) arr[1] += t.getAmount();
             }
             for (int i = 0; i < 7; i++) {
                 LocalDate d = start.plusDays(i);
@@ -271,7 +285,7 @@ public class TransactionService {
                 if ("year".equals(p) && t.getDate().getYear() != targetYear) continue;
                 int mIdx = t.getDate().getMonthValue() - 1;
                 if ("Income".equalsIgnoreCase(t.getType())) byMonth[mIdx][0] += t.getAmount();
-                else byMonth[mIdx][1] += t.getAmount();
+                else if ("Expense".equalsIgnoreCase(t.getType())) byMonth[mIdx][1] += t.getAmount();
             }
             for (int m = 0; m < 12; m++) {
                 result.add(new Object[]{UZ_MONTHS_SHORT[m], byMonth[m][0], byMonth[m][1]});
@@ -285,7 +299,7 @@ public class TransactionService {
                 if (YearMonth.from(t.getDate()).equals(selectedMonth)) {
                     int idx = t.getDate().getDayOfMonth() - 1;
                     if ("Income".equalsIgnoreCase(t.getType())) byDay[idx][0] += t.getAmount();
-                    else byDay[idx][1] += t.getAmount();
+                    else if ("Expense".equalsIgnoreCase(t.getType())) byDay[idx][1] += t.getAmount();
                 }
             }
             for (int d = 1; d <= daysInMonth; d++) {

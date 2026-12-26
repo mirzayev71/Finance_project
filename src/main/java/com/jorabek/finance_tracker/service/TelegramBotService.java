@@ -229,12 +229,102 @@ public class TelegramBotService {
             return;
         }
 
+        if (message.has("photo")) {
+            handleReceiptPhoto(chatId, user, message);
+            return;
+        }
+
         if (!text.isEmpty()) {
             handleTransactionText(chatId, user, text);
             return;
         }
 
-        sendMessage(chatId, "Iltimos, xarajat/tushumni matn (yoki ovozli xabar) ko'rinishida yuboring. Masalan: `Tushlik 45000`");
+        sendMessage(chatId, "Iltimos, xarajat/tushumni matn, ovozli xabar yoki chek rasmi ko'rinishida yuboring. Masalan: `Tushlik 45000`");
+    }
+
+    private void handleReceiptPhoto(Long chatId, User user, JsonNode message) {
+        if (!messageParserService.isGeminiEnabled()) {
+            sendMessage(chatId,
+                    "🧾 Chek rasmini avtomatik o'qish (OCR) uchun Gemini API ulanishi kerak.\n"
+                            + "Hozircha xarajatlarni matn ko'rinishida yuboring (masalan: `Korzinka 145 ming`).");
+            return;
+        }
+        JsonNode photos = message.get("photo");
+        if (!photos.isArray() || photos.isEmpty()) {
+            sendMessage(chatId, "❌ Rasmni o'qib bo'lmadi.");
+            return;
+        }
+        // Highest resolution photo is last in Telegram's photo array
+        String fileId = photos.get(photos.size() - 1).path("file_id").asText("");
+        String caption = message.has("caption") ? message.get("caption").asText("") : "";
+        if (fileId.isEmpty()) {
+            sendMessage(chatId, "❌ Rasm fayli topilmadi.");
+            return;
+        }
+        sendChatAction(chatId, "typing");
+        byte[] imageBytes = downloadTelegramFile(fileId);
+        if (imageBytes == null || imageBytes.length == 0) {
+            sendMessage(chatId, "❌ Rasmni yuklab olishda xatolik yuz berdi.");
+            return;
+        }
+        List<MessageParserService.ParsedTransaction> parsed = messageParserService.parseWithGeminiImage(imageBytes, "image/jpeg", caption);
+        if (parsed.isEmpty()) {
+            sendMessage(chatId, "🤔 Rasmdan to'lov summasini aniqlab bo'lmadi. Iltimos, aniqroq chek rasmini yuboring yoki matn yozing.");
+            return;
+        }
+        saveAndConfirmTransactions(chatId, user, parsed);
+    }
+
+    public void sendRecurringReminder(User user, String title, double amount, String whenLabel) {
+        if (botToken.isEmpty() || user == null) return;
+        List<TelegramSession> sessions = sessionRepository.findAllByUserAndState(user, TelegramSession.STATE_AUTHENTICATED);
+        if (sessions.isEmpty()) return;
+
+        String msg = "🔔 *Takroriy to'lov eslatmasi (" + whenLabel + ")*\n\n"
+                + "📌 *" + escapeMd(title) + "*\n"
+                + "💰 Summa: *" + formatMoney(amount) + " so'm*\n\n"
+                + "To'laganingizdan so'ng saytda 1 bosishda tasdiqlang: https://finance.yeta.uz/#recurring-section";
+        for (TelegramSession s : sessions) {
+            sendMessage(s.getChatId(), msg);
+        }
+    }
+
+    public void sendWeeklyDigestToAllUsers() {
+        if (botToken.isEmpty()) return;
+        LocalDate today = LocalDate.now(MessageParserService.TASHKENT_ZONE);
+        LocalDate weekStart = today.minusDays(6);
+        List<TelegramSession> allSessions = sessionRepository.findAll();
+        for (TelegramSession s : allSessions) {
+            if (!TelegramSession.STATE_AUTHENTICATED.equals(s.getState()) || s.getUser() == null) continue;
+            User user = s.getUser();
+            List<Transaction> weekTxs = transactionRepository.findAllByUserOrderByDateDesc(user).stream()
+                    .filter(t -> t.getDate() != null && !t.getDate().isBefore(weekStart) && !t.getDate().isAfter(today))
+                    .toList();
+            double inc = weekTxs.stream().filter(t -> "Income".equalsIgnoreCase(t.getType()) && t.getAmount() != null)
+                    .mapToDouble(Transaction::getAmount).sum();
+            double exp = weekTxs.stream().filter(t -> "Expense".equalsIgnoreCase(t.getType()) && t.getAmount() != null)
+                    .mapToDouble(Transaction::getAmount).sum();
+
+            Map<String, Double> byCat = new HashMap<>();
+            for (Transaction t : weekTxs) {
+                if ("Expense".equalsIgnoreCase(t.getType()) && t.getAmount() != null) {
+                    byCat.merge(t.getCategory() != null ? t.getCategory() : "Boshqa", t.getAmount(), Double::sum);
+                }
+            }
+            String topCat = byCat.entrySet().stream()
+                    .max(Map.Entry.comparingByValue())
+                    .map(e -> e.getKey() + " (" + formatMoney(e.getValue()) + " so'm)")
+                    .orElse("Yo'q");
+
+            String msg = "📈 *Haftalik moliyaviy xulosa*\n"
+                    + "_(" + weekStart.format(DATE_FMT) + " — " + today.format(DATE_FMT) + ")_\n\n"
+                    + "📥 Daromad: *+" + formatMoney(inc) + " so'm*\n"
+                    + "📤 Xarajat: *-" + formatMoney(exp) + " so'm*\n"
+                    + "💰 Sof natija: *" + (inc - exp >= 0 ? "+" : "") + formatMoney(inc - exp) + " so'm*\n"
+                    + "🏷 Eng katta xarajat: *" + escapeMd(topCat) + "*\n\n"
+                    + "🌐 Batafsil tahlil: https://finance.yeta.uz";
+            sendMessage(s.getChatId(), msg);
+        }
     }
 
     private void completeAuth(Long chatId, TelegramSession session, User user) {
