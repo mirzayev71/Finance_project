@@ -45,4 +45,6 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     // For sorting
     List<Transaction> findAllByUser(com.jorabek.finance_tracker.entity.User user,
             org.springframework.data.domain.Sort sort);
+
+    List<Transaction> findTop5ByUserOrderByIdDesc(com.jorabek.finance_tracker.entity.User user);
 }
