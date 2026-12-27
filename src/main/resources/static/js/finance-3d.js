@@ -219,10 +219,10 @@
     const cardTex = createCardTexture(accent);
     const faceMat = new THREE.MeshPhysicalMaterial({
       map: cardTex,
-      metalness: 0.35,
-      roughness: 0.2,
-      clearcoat: 0.9,
-      clearcoatRoughness: 0.12
+      metalness: 0.22,
+      roughness: 0.34,
+      clearcoat: 0.65,
+      clearcoatRoughness: 0.22
     });
 
     const faceGeom = new THREE.ShapeGeometry(shape);
@@ -281,7 +281,7 @@
         renderer.outputEncoding = THREE.sRGBEncoding;
       }
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.12;
+      renderer.toneMappingExposure = 0.95;
       return renderer;
     } catch (e) {
       return null;
@@ -306,19 +306,19 @@
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 80);
     camera.position.set(0, 0.1, 8.2);
 
-    // Studio Lighting
-    const ambient = new THREE.AmbientLight(0xffffff, 0.85);
+    // Studio Lighting (balanced luxury contrast)
+    const ambient = new THREE.AmbientLight(0xffffff, 0.52);
     scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight(0xe0f2fe, 1.9);
+    const keyLight = new THREE.DirectionalLight(0xe0f2fe, 1.25);
     keyLight.position.set(5, 6, 7);
     scene.add(keyLight);
 
-    const rimLight = new THREE.PointLight(accent === 'emerald' ? 0x10b981 : 0x3b82f6, 3.2, 22);
+    const rimLight = new THREE.PointLight(accent === 'emerald' ? 0x10b981 : 0x3b82f6, 2.2, 22);
     rimLight.position.set(-5.5, 2.5, 4);
     scene.add(rimLight);
 
-    const warmLight = new THREE.PointLight(0xf59e0b, 2.1, 20);
+    const warmLight = new THREE.PointLight(0xf59e0b, 1.6, 20);
     warmLight.position.set(4.5, -3.5, 3);
     scene.add(warmLight);
 
@@ -439,13 +439,13 @@
       renderer.setSize(w, h, false);
 
       if (w >= 992) {
-        // Desktop split layout: place 3D masterpiece in left showcase zone
-        heroGroup.position.set(-2.25, -0.05, 0);
-        heroGroup.scale.setScalar(w >= 1280 ? 1.0 : 0.88);
+        // Desktop split layout: float 3D masterpiece cleanly in upper-left showcase stage above text
+        heroGroup.position.set(-2.15, 1.05, -0.4);
+        heroGroup.scale.setScalar(w >= 1280 ? 0.76 : 0.68);
       } else {
         // Mobile layout: center elegantly behind & above the glass auth card
-        heroGroup.position.set(0, 1.45, -1.2);
-        heroGroup.scale.setScalar(0.76);
+        heroGroup.position.set(0, 1.75, -1.3);
+        heroGroup.scale.setScalar(0.68);
       }
     }
     applyLayout();
@@ -468,9 +468,9 @@
     // Theme adaptation
     function applyTheme(theme) {
       const dark = theme === 'dark';
-      ambient.intensity = dark ? 0.8 : 1.25;
-      keyLight.intensity = dark ? 1.9 : 2.1;
-      pMat.opacity = dark ? 0.65 : 0.32;
+      ambient.intensity = dark ? 0.52 : 0.92;
+      keyLight.intensity = dark ? 1.25 : 1.45;
+      pMat.opacity = dark ? 0.62 : 0.28;
       pMat.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending;
     }
     applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');

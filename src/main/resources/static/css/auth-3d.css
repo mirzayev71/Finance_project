@@ -238,8 +238,8 @@ body.register-mode .top-brand-badge {
     display: none;
     flex-direction: column;
     justify-content: space-between;
-    min-height: 540px;
-    padding: 16px 8px;
+    min-height: 590px;
+    padding: 8px 8px 16px;
 }
 
 @media (min-width: 992px) {
@@ -271,7 +271,7 @@ body.register-mode .showcase-eyebrow {
 
 .showcase-bottom {
     margin-top: auto;
-    padding-top: 210px; /* Leaves crystal-clear viewing window for the 3D Card & Coins! */
+    padding-top: 315px; /* Unobstructed showcase window for the 3D Card, Coins & Crystal Bars */
 }
 
 .showcase-title {
