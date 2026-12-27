@@ -3,214 +3,199 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#040711">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
     <title>Ro'yxatdan o'tish — Finance.yeta.uz</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/auth-3d.css?v=1">
+
     <script>
-        (function(){var t=localStorage.getItem('ft_theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.setAttribute('data-theme','dark');}})();
+        (function () {
+            var t = localStorage.getItem('ft_theme');
+            if (!t) t = 'dark';
+            document.documentElement.setAttribute('data-theme', t);
+        })();
     </script>
-    <style>
-        :root {
-            --bg: #f1f5f9;
-            --surface: #ffffff;
-            --text: #0f172a;
-            --muted: #64748b;
-            --border: rgba(15, 23, 42, 0.1);
-            --input-bg: #f8fafc;
-            --emerald: #10b981;
-            --primary: #2563eb;
-            --shadow: 0 24px 60px -15px rgba(15, 23, 42, 0.14);
-        }
-        [data-theme="dark"] {
-            --bg: #070b14;
-            --surface: #111827;
-            --text: #f8fafc;
-            --muted: #94a3b8;
-            --border: rgba(255, 255, 255, 0.09);
-            --input-bg: #0b1120;
-            --emerald: #10b981;
-            --primary: #3b82f6;
-            --shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.65);
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            background-image:
-                radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.14), transparent 42%),
-                radial-gradient(circle at 15% 85%, rgba(37, 99, 235, 0.12), transparent 42%);
-        }
-        .auth-card {
-            width: 100%;
-            max-width: 420px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 24px;
-            padding: 36px 32px;
-            box-shadow: var(--shadow);
-        }
-        .brand {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            margin-bottom: 8px;
-        }
-        .brand img { width: 42px; height: 42px; border-radius: 12px; }
-        .brand-title { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
-        .brand-domain {
-            font-size: 0.72rem;
-            font-weight: 700;
-            background: rgba(16, 185, 129, 0.12);
-            color: var(--emerald);
-            padding: 3px 9px;
-            border-radius: 999px;
-        }
-        .subtitle {
-            text-align: center;
-            color: var(--muted);
-            font-size: 0.92rem;
-            margin-bottom: 26px;
-        }
-        .alert-danger {
-            padding: 12px 14px;
-            border-radius: 12px;
-            font-size: 0.88rem;
-            font-weight: 500;
-            margin-bottom: 18px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(239, 68, 68, 0.12);
-            color: #ef4444;
-            border: 1px solid rgba(239, 68, 68, 0.2);
-        }
-        .field { margin-bottom: 16px; }
-        .field label {
-            display: block;
-            font-size: 0.84rem;
-            font-weight: 600;
-            margin-bottom: 7px;
-        }
-        .input-wrap { position: relative; }
-        .input-wrap i.left-icon {
-            position: absolute;
-            left: 14px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--muted);
-            font-size: 1rem;
-        }
-        .input-wrap input {
-            width: 100%;
-            padding: 13px 42px;
-            background: var(--input-bg);
-            border: 1.5px solid var(--border);
-            border-radius: 14px;
-            color: var(--text);
-            font-size: 0.95rem;
-            font-family: inherit;
-            outline: none;
-            transition: border-color 0.2s, box-shadow 0.2s;
-        }
-        .input-wrap input:focus {
-            border-color: var(--emerald);
-            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.14);
-        }
-        .toggle-pw {
-            position: absolute;
-            right: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: none;
-            border: none;
-            color: var(--muted);
-            cursor: pointer;
-            font-size: 1.05rem;
-            padding: 4px;
-        }
-        .hint { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
-        .btn-emerald {
-            width: 100%;
-            padding: 14px;
-            border: none;
-            border-radius: 14px;
-            background: linear-gradient(135deg, #10b981, #059669);
-            color: #ffffff;
-            font-size: 0.96rem;
-            font-weight: 700;
-            font-family: inherit;
-            cursor: pointer;
-            margin-top: 8px;
-            transition: transform 0.15s, box-shadow 0.2s;
-            box-shadow: 0 10px 24px -6px rgba(16, 185, 129, 0.5);
-        }
-        .btn-emerald:hover { transform: translateY(-1px); box-shadow: 0 14px 28px -6px rgba(16, 185, 129, 0.6); }
-        .footer-links {
-            text-align: center;
-            margin-top: 22px;
-            font-size: 0.9rem;
-            color: var(--muted);
-        }
-        .footer-links a { color: var(--primary); font-weight: 700; text-decoration: none; }
-    </style>
 </head>
-<body>
-    <div class="auth-card">
-        <div class="brand">
-            <img src="/icons/icon.svg" alt="Finance">
-            <span class="brand-title">Yangi akkaunt</span>
-            <span class="brand-domain">Bepul</span>
-        </div>
-        <p class="subtitle">Xarajatlar, budjet va Telegram bot — barchasi bitta joyda</p>
+<body class="register-mode">
 
-        <div th:if="${error}" class="alert-danger">
-            <i class="bi bi-exclamation-circle-fill"></i>
-            <span th:text="${error}">Xatolik</span>
-        </div>
-
-        <form th:action="@{/register}" th:object="${user}" method="post">
-            <div class="field">
-                <label for="reg-username">Username (Login)</label>
-                <div class="input-wrap">
-                    <i class="bi bi-person left-icon"></i>
-                    <input id="reg-username" type="text" th:field="*{username}" placeholder="Kamida 3 ta belgi" minlength="3" required autofocus autocomplete="username">
-                </div>
-            </div>
-            <div class="field">
-                <label for="reg-password">Parol</label>
-                <div class="input-wrap">
-                    <i class="bi bi-shield-lock left-icon"></i>
-                    <input id="reg-password" type="password" th:field="*{password}" placeholder="Kamida 4 ta belgi" minlength="4" required autocomplete="new-password">
-                    <button type="button" class="toggle-pw" onclick="togglePw('reg-password', this)" aria-label="Parolni ko'rsatish">
-                        <i class="bi bi-eye"></i>
-                    </button>
-                </div>
-                <div class="hint"><i class="bi bi-lock-fill"></i> Parol BCrypt orqali xavfsiz shifrlanadi.</div>
-            </div>
-            <button type="submit" class="btn-emerald">Ro'yxatdan o'tish <i class="bi bi-check2-circle ms-1"></i></button>
-        </form>
-
-        <div class="footer-links">
-            Akkauntingiz bormi? <a th:href="@{/login}">Kirish</a>
-        </div>
+    <!-- Instant 0ms GPU Aura Backdrop -->
+    <div class="aura-layer" aria-hidden="true">
+        <div class="aura-orb orb-1"></div>
+        <div class="aura-orb orb-2"></div>
+        <div class="aura-orb orb-3"></div>
     </div>
 
+    <!-- Real-Time Interactive 3D WebGL Scene (Emerald Wealth Edition) -->
+    <canvas id="auth3dCanvas" aria-hidden="true"></canvas>
+
+    <!-- Top Floating Bar -->
+    <header class="auth-topbar">
+        <a th:href="@{/register}" class="top-brand">
+            <img src="/icons/icon.svg" alt="Finance.yeta.uz" width="36" height="36">
+            <span class="top-brand-name">Finance</span>
+            <span class="top-brand-badge">Bepul Pro</span>
+        </a>
+        <div class="top-controls">
+            <button type="button" class="ctrl-btn" id="toggle3dBtn" onclick="toggle3dMotion()" title="3D animatsiyani to'xtatish yoki yoqish">
+                <i class="bi bi-pause-circle" id="toggle3dIcon"></i>
+                <span id="toggle3dLabel">3D</span>
+            </button>
+            <button type="button" class="ctrl-btn icon-only" id="themeBtn" onclick="toggleAuthTheme()" aria-label="Tun/Kun rejimi" title="Tun/Kun rejimi">
+                <i class="bi bi-sun-fill" id="themeIcon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main 3D Split Showcase + Glassmorphic Register Form -->
+    <main class="auth-shell">
+        <!-- Left Desktop Showcase -->
+        <section class="hero-showcase" aria-label="Ro'yxatdan o'tish afzalliklari">
+            <div class="showcase-eyebrow">
+                <i class="bi bi-rocket-takeoff-fill"></i>
+                <span>10 soniyada akkaunt • 100% Bepul</span>
+            </div>
+
+            <div class="showcase-bottom">
+                <h1 class="showcase-title">
+                    Kapitalingizni<br>
+                    <span class="grad-text">aqlli rejalashtiring</span>
+                </h1>
+                <p class="showcase-desc">
+                    Ro'yxatdan o'ting va darhol Naqd, Karta, USD hamyonlari, oylik budjet limitlari, maqsadlar hamda 24/7 Telegram AI botga ega bo'ling.
+                </p>
+                <div class="feature-pills">
+                    <span class="feature-pill"><i class="bi bi-wallet2"></i> Ko'p valyutali hamyon</span>
+                    <span class="feature-pill"><i class="bi bi-piggy-bank-fill"></i> Jamg'arma maqsadlari</span>
+                    <span class="feature-pill"><i class="bi bi-telegram"></i> Avto Telegram bot</span>
+                    <span class="feature-pill"><i class="bi bi-file-earmark-excel-fill"></i> Excel hisobot</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mobile compact 3D stage window -->
+        <div class="mobile-3d-peek">
+            <span class="peek-pill"><i class="bi bi-rocket-takeoff-fill"></i> 10 soniyada bepul akkaunt</span>
+        </div>
+
+        <!-- Right Frosted Glass Register Card -->
+        <section class="auth-card-wrap">
+            <div class="auth-card">
+                <nav class="mode-tabs" aria-label="Kirish va ro'yxatdan o'tish">
+                    <a th:href="@{/login}" class="mode-tab">Kirish</a>
+                    <a th:href="@{/register}" class="mode-tab active" aria-current="page">Ro'yxatdan o'tish</a>
+                </nav>
+
+                <h2 class="card-heading">Yangi akkaunt yaratish</h2>
+                <p class="card-sub">Login va parol tanlang — barcha imkoniyatlar darhol ochiladi</p>
+
+                <div th:if="${error}" class="alert alert-danger" role="alert">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    <span th:text="${error}">Xatolik</span>
+                </div>
+
+                <form th:action="@{/register}" th:object="${user}" method="post" id="registerForm">
+                    <div class="field">
+                        <label for="reg-username">Username (Login)</label>
+                        <div class="input-wrap">
+                            <i class="bi bi-person left-icon"></i>
+                            <input id="reg-username" type="text" th:field="*{username}"
+                                   placeholder="Kamida 3 ta belgi (masalan: ali2026)"
+                                   minlength="3" required autofocus
+                                   autocomplete="username"
+                                   spellcheck="false"
+                                   autocorrect="off"
+                                   autocapitalize="none"
+                                   enterkeyhint="next">
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="reg-password">
+                            <span>Parol</span>
+                            <span id="pwStrengthLabel" style="font-size:0.75rem;color:var(--muted);font-weight:600;"></span>
+                        </label>
+                        <div class="input-wrap">
+                            <i class="bi bi-shield-lock left-icon"></i>
+                            <input id="reg-password" type="password" th:field="*{password}"
+                                   placeholder="Kamida 4 ta belgi"
+                                   minlength="4" required
+                                   autocomplete="new-password"
+                                   enterkeyhint="done"
+                                   oninput="updatePwStrength(this.value)">
+                            <button type="button" class="toggle-pw" onclick="togglePw('reg-password', this)" aria-label="Parolni ko'rsatish">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        <div class="pw-meter" aria-hidden="true">
+                            <div class="pw-bar" id="pwb1"></div>
+                            <div class="pw-bar" id="pwb2"></div>
+                            <div class="pw-bar" id="pwb3"></div>
+                            <div class="pw-bar" id="pwb4"></div>
+                        </div>
+                        <div class="hint">
+                            <span><i class="bi bi-lock-fill"></i> BCrypt orqali xavfsiz shifrlanadi</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit" id="regSubmitBtn">
+                        <span class="spinner-ring" aria-hidden="true"></span>
+                        <span class="btn-label">Ro'yxatdan o'tish</span>
+                        <i class="bi bi-check2-circle btn-icon"></i>
+                    </button>
+                </form>
+
+                <a href="https://t.me/financeyeta_bot" target="_blank" rel="noopener" class="tg-chip">
+                    <i class="bi bi-telegram"></i>
+                    <span>Akkauntdan so'ng @financeyeta_bot ga ulang</span>
+                </a>
+
+                <div class="trust-row">
+                    <span><i class="bi bi-check-circle-fill text-success"></i> Reklamasiz</span>
+                    <span><i class="bi bi-shield-check text-primary"></i> Shaxsiy ma'lumotlar himoyalangan</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Non-blocking deferred Three.js + 3D Engine -->
+    <script defer src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+    <script defer src="/js/finance-3d.js?v=1"></script>
     <script>
+        function syncThemeIcon() {
+            var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            var ic = document.getElementById('themeIcon');
+            if (ic) ic.className = isDark ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+        }
+        syncThemeIcon();
+
+        function toggleAuthTheme() {
+            var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            var next = cur === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('ft_theme', next);
+            syncThemeIcon();
+            if (window.Finance3D) window.Finance3D.setTheme(next);
+        }
+
+        function toggle3dMotion() {
+            if (!window.Finance3D) return;
+            var paused = window.Finance3D.togglePause();
+            var ic = document.getElementById('toggle3dIcon');
+            var lbl = document.getElementById('toggle3dLabel');
+            if (ic) ic.className = paused ? 'bi bi-play-circle' : 'bi bi-pause-circle';
+            if (lbl) lbl.textContent = paused ? 'Yoqish' : '3D';
+        }
+
         function togglePw(id, btn) {
-            const inp = document.getElementById(id);
-            const icon = btn.querySelector('i');
+            var inp = document.getElementById(id);
+            var icon = btn.querySelector('i');
             if (inp.type === 'password') {
                 inp.type = 'text';
                 icon.className = 'bi bi-eye-slash';
@@ -219,6 +204,40 @@
                 icon.className = 'bi bi-eye';
             }
         }
+
+        function updatePwStrength(val) {
+            var score = 0;
+            if (val.length >= 4) score++;
+            if (val.length >= 7) score++;
+            if (/[A-Z]/.test(val) || /[0-9]/.test(val)) score++;
+            if (/[^A-Za-z0-9]/.test(val) && val.length >= 8) score++;
+            var cls = score <= 1 ? 'weak' : (score <= 2 ? 'medium' : 'strong');
+            var labels = ['', 'Kuchsiz', "O'rtacha", 'Yaxshi', 'Juda kuchli'];
+            for (var i = 1; i <= 4; i++) {
+                var el = document.getElementById('pwb' + i);
+                el.className = 'pw-bar' + (i <= score ? (' ' + cls) : '');
+            }
+            var lbl = document.getElementById('pwStrengthLabel');
+            if (lbl) lbl.textContent = val.length ? labels[score] : '';
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', function () {
+            var btn = document.getElementById('regSubmitBtn');
+            btn.classList.add('loading');
+            btn.disabled = true;
+            btn.querySelector('.btn-label').textContent = 'Yaratilmoqda...';
+        });
+
+        window.addEventListener('load', function () {
+            if (window.Finance3D && typeof THREE !== 'undefined') {
+                requestAnimationFrame(function () {
+                    window.Finance3D.initAuthScene('auth3dCanvas', { accent: 'emerald' });
+                });
+            }
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(function () {});
+            }
+        });
     </script>
 </body>
 </html>
