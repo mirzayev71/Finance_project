@@ -387,9 +387,13 @@ body.register-mode .mobile-3d-peek .peek-pill {
     gap: 5px;
     padding: 4px;
     border-radius: 14px;
-    background: var(--input-bg);
+    background: rgba(15, 23, 42, 0.08);
     border: 1px solid var(--card-border);
     margin-bottom: 22px;
+}
+
+[data-theme="dark"] .mode-tabs {
+    background: rgba(4, 8, 22, 0.42);
 }
 
 .mode-tab {
@@ -398,9 +402,16 @@ body.register-mode .mobile-3d-peek .peek-pill {
     border-radius: 10px;
     font-size: 0.86rem;
     font-weight: 700;
-    color: var(--muted);
+    color: #334155;
     text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+[data-theme="dark"] .mode-tab {
+    color: rgba(248, 250, 252, 0.86);
 }
 
 .mode-tab:hover { color: var(--text); }
