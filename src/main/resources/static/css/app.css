@@ -994,11 +994,19 @@ body.privacy-mode .money-val {
 }
 
 body {
-    background: radial-gradient(ellipse at 18% 12%, #dbe4f2 0%, #e9eef6 55%, #dde5f1 100%) fixed;
+    background:
+        radial-gradient(circle at 12% 14%, rgba(59, 130, 246, 0.24), transparent 46%),
+        radial-gradient(circle at 86% 20%, rgba(139, 92, 246, 0.22), transparent 44%),
+        radial-gradient(circle at 52% 86%, rgba(16, 185, 129, 0.20), transparent 50%),
+        linear-gradient(145deg, #dbeafe 0%, #e0e7ff 50%, #d1fae5 100%) fixed;
 }
 
 [data-theme="dark"] body {
-    background: radial-gradient(ellipse at 18% 12%, #111829 0%, #05070d 62%, #090d18 100%) fixed;
+    background:
+        radial-gradient(circle at 12% 14%, rgba(37, 99, 235, 0.34), transparent 46%),
+        radial-gradient(circle at 86% 22%, rgba(124, 58, 237, 0.30), transparent 46%),
+        radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.24), transparent 50%),
+        linear-gradient(155deg, #040714 0%, #090e24 52%, #050a18 100%) fixed;
 }
 
 .dash-3d-canvas {

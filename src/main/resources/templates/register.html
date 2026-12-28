@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="/css/auth-3d.css?v=3">
+    <link rel="stylesheet" href="/css/auth-3d.css?v=4">
 
     <script>
         (function () {
@@ -74,10 +74,8 @@
             </div>
         </section>
 
-        <!-- Mobile compact stage window -->
-        <div class="mobile-3d-peek">
-            <span class="peek-pill"><i class="bi bi-rocket-takeoff-fill"></i> 10 soniyada bepul akkaunt</span>
-        </div>
+        <!-- Mobile unobstructed 3D stage window -->
+        <div class="mobile-3d-peek" aria-hidden="true"></div>
 
         <!-- Right Liquid Glass Register Card -->
         <section class="auth-card-wrap">
@@ -161,7 +159,7 @@
 
     <!-- Non-blocking deferred Three.js + Liquid Glass 3D Engine -->
     <script defer src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-    <script defer src="/js/finance-3d.js?v=3"></script>
+    <script defer src="/js/finance-3d.js?v=4"></script>
     <script>
         function syncThemeIcon() {
             var isDark = document.documentElement.getAttribute('data-theme') === 'dark';

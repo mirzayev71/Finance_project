@@ -1,10 +1,10 @@
-/* Finance.yeta.uz — Apple Liquid Glass Auth Experience (Login & Register) */
+/* Finance.yeta.uz — Vibrant 3D + Colorless Apple iPhone Liquid Glass Auth */
 :root {
-    --auth-bg: #e7ecf4;
-    --auth-bg-2: #d8e1ee;
-    --card-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.64) 0%, rgba(255, 255, 255, 0.36) 100%);
-    --card-border: rgba(255, 255, 255, 0.78);
-    --card-shine: rgba(255, 255, 255, 0.95);
+    --auth-bg: #dbeafe;
+    --auth-bg-2: #ede9fe;
+    --card-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.32) 100%);
+    --card-border: rgba(255, 255, 255, 0.82);
+    --card-shine: rgba(255, 255, 255, 0.96);
     --text: #0f172a;
     --muted: #475569;
     --input-bg: rgba(255, 255, 255, 0.56);
@@ -13,27 +13,27 @@
     --primary-2: #0284c7;
     --emerald: #10b981;
     --emerald-2: #059669;
-    --chip-bg: rgba(255, 255, 255, 0.52);
-    --chip-border: rgba(255, 255, 255, 0.78);
-    --shadow: 0 28px 70px -20px rgba(15, 23, 42, 0.18);
+    --chip-bg: rgba(255, 255, 255, 0.54);
+    --chip-border: rgba(255, 255, 255, 0.82);
+    --shadow: 0 28px 70px -20px rgba(30, 58, 138, 0.2);
 }
 
 [data-theme="dark"] {
-    --auth-bg: #05070d;
-    --auth-bg-2: #0d1322;
-    --card-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.095) 0%, rgba(255, 255, 255, 0.032) 100%);
-    --card-border: rgba(255, 255, 255, 0.18);
-    --card-shine: rgba(255, 255, 255, 0.34);
+    --auth-bg: #040714;
+    --auth-bg-2: #0f1736;
+    --card-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.032) 100%);
+    --card-border: rgba(255, 255, 255, 0.2);
+    --card-shine: rgba(255, 255, 255, 0.36);
     --text: #f8fafc;
     --muted: #94a3b8;
-    --input-bg: rgba(255, 255, 255, 0.06);
-    --input-border: rgba(255, 255, 255, 0.14);
+    --input-bg: rgba(255, 255, 255, 0.065);
+    --input-border: rgba(255, 255, 255, 0.15);
     --primary: #3b82f6;
-    --primary-2: #e2e8f0;
+    --primary-2: #38bdf8;
     --emerald: #10b981;
-    --emerald-2: #a7f3d0;
-    --chip-bg: rgba(255, 255, 255, 0.07);
-    --chip-border: rgba(255, 255, 255, 0.16);
+    --emerald-2: #34d399;
+    --chip-bg: rgba(255, 255, 255, 0.08);
+    --chip-border: rgba(255, 255, 255, 0.18);
     --shadow: 0 32px 90px -20px rgba(0, 0, 0, 0.72);
 }
 
@@ -46,14 +46,14 @@ html, body {
 
 body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    background: radial-gradient(ellipse at 22% 18%, var(--auth-bg-2), var(--auth-bg) 70%);
+    background: radial-gradient(ellipse at 20% 15%, var(--auth-bg-2), var(--auth-bg) 72%);
     color: var(--text);
     min-height: 100dvh;
     position: relative;
     -webkit-font-smoothing: antialiased;
 }
 
-/* Subtle Colorless Pearlescent Studio Light Backdrop */
+/* Vibrant Multi-Color Aurora Behind Colorless iPhone Liquid Glass Cards */
 .aura-layer {
     position: fixed;
     inset: 0;
@@ -66,42 +66,48 @@ body {
 .aura-orb {
     position: absolute;
     border-radius: 50%;
-    filter: blur(90px);
-    opacity: 0.34;
+    filter: blur(85px);
+    opacity: 0.62;
     transform: translate3d(0, 0, 0);
 }
 
 .aura-orb.orb-1 {
-    width: 480px;
-    height: 480px;
+    width: 500px;
+    height: 500px;
     top: -130px;
-    left: -100px;
-    background: radial-gradient(circle, rgba(226, 232, 240, 0.45), transparent 70%);
+    left: -110px;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.85), transparent 68%);
 }
 
 .aura-orb.orb-2 {
-    width: 440px;
-    height: 440px;
-    bottom: -130px;
-    right: -90px;
-    background: radial-gradient(circle, rgba(148, 163, 184, 0.35), transparent 70%);
+    width: 460px;
+    height: 460px;
+    bottom: -120px;
+    right: -95px;
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.78), transparent 68%);
 }
 
 .aura-orb.orb-3 {
-    width: 340px;
-    height: 340px;
-    top: 38%;
+    width: 380px;
+    height: 380px;
+    top: 30%;
     left: 34%;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.24), transparent 70%);
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.62), transparent 68%);
 }
 
-[data-theme="light"] .aura-orb.orb-1 {
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.9), transparent 70%);
+body.register-mode .aura-orb.orb-1 {
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.85), transparent 68%);
 }
 
-[data-theme="light"] .aura-orb.orb-2 {
-    background: radial-gradient(circle, rgba(203, 213, 225, 0.7), transparent 70%);
+body.register-mode .aura-orb.orb-2 {
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.78), transparent 68%);
 }
+
+body.register-mode .aura-orb.orb-3 {
+    background: radial-gradient(circle, rgba(14, 165, 233, 0.65), transparent 68%);
+}
+
+[data-theme="light"] .aura-orb { opacity: 0.55; }
 
 @media (prefers-reduced-motion: no-preference) {
     .aura-orb.orb-1 { animation: orbDrift 18s ease-in-out infinite alternate; }
@@ -322,15 +328,9 @@ body.register-mode .showcase-eyebrow {
 .feature-pill i { color: var(--primary-2); }
 body.register-mode .feature-pill i { color: var(--emerald-2); }
 
-/* Mobile compact 3D stage peek above auth card */
+/* Mobile compact 3D stage peek above auth card (unobstructed) */
 .mobile-3d-peek {
-    height: 118px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    text-align: center;
-    padding-bottom: 4px;
+    height: 162px;
     pointer-events: none;
 }
 
