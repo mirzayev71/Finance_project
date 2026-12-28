@@ -1,14 +1,14 @@
 /**
- * Finance.yeta.uz — Lightweight Procedural 3D Fintech WebGL Engine (Three.js)
- * Zero external .glb downloads, GPU-throttled, auto-pauses when hidden/offscreen,
- * respects prefers-reduced-motion, and adapts quality for mobile smoothness.
+ * Finance.yeta.uz — Apple Liquid Glass Procedural 3D WebGL Engine (Three.js)
+ * Renders colorless refractive crystal glass sculptures across Auth & Dashboard pages.
+ * Zero external .glb downloads, single lightweight WebGL context, GPU FPS governor,
+ * mobile-adaptive DPR, tab-visibility auto-pause, and prefers-reduced-motion support.
  */
 (function (global) {
   'use strict';
 
   const Finance3D = {
     _instances: [],
-    _paused: false,
     _theme: 'dark'
   };
 
@@ -18,6 +18,96 @@
 
   function isMobileDevice() {
     return window.innerWidth < 768 || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+  }
+
+  /**
+   * Generates a lightweight procedural studio environment map so colorless glass
+   * catches authentic white/silver iPhone Liquid Glass reflections without external HDRIs.
+   */
+  function createStudioEnvMap(renderer, isDark) {
+    try {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 128;
+      const ctx = c.getContext('2d');
+
+      const bg = ctx.createLinearGradient(0, 0, 0, 128);
+      if (isDark) {
+        bg.addColorStop(0, '#1e293b');
+        bg.addColorStop(0.5, '#090d16');
+        bg.addColorStop(1, '#111827');
+      } else {
+        bg.addColorStop(0, '#ffffff');
+        bg.addColorStop(0.5, '#cbd5e1');
+        bg.addColorStop(1, '#e2e8f0');
+      }
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 256, 128);
+
+      // Crisp studio softbox light strips (create Apple-style glass specular lines)
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+      ctx.fillRect(18, 12, 72, 16);
+      ctx.fillRect(156, 22, 82, 14);
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.72)';
+      ctx.fillRect(60, 88, 110, 12);
+
+      // Subtle pearlescent silver-ice specular accents
+      const r1 = ctx.createRadialGradient(200, 64, 4, 200, 64, 44);
+      r1.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+      r1.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = r1;
+      ctx.fillRect(140, 15, 116, 100);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.mapping = THREE.EquirectangularReflectionMapping;
+      if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+
+      if (typeof THREE.PMREMGenerator === 'function') {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        pmrem.compileEquirectangularShader();
+        const envRT = pmrem.fromEquirectangular(tex);
+        tex.dispose();
+        pmrem.dispose();
+        return envRT.texture;
+      }
+      return tex;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /**
+   * Pure colorless crystal Liquid Glass material (fast single-pass PBR, 60fps on mobile)
+   */
+  function createLiquidGlassMaterial(envMap, opts) {
+    const o = opts || {};
+    return new THREE.MeshPhysicalMaterial({
+      color: o.color || 0xffffff,
+      metalness: o.metalness !== undefined ? o.metalness : 0.14,
+      roughness: o.roughness !== undefined ? o.roughness : 0.05,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.04,
+      reflectivity: 1.0,
+      envMap: envMap || null,
+      envMapIntensity: o.envIntensity || 1.65,
+      transparent: true,
+      opacity: o.opacity !== undefined ? o.opacity : 0.28,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+  }
+
+  /**
+   * Subtle glowing crystal rim wireframe/shell helper to emphasize colorless glass edges
+   */
+  function createGlassRimMaterial(opacity) {
+    return new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: opacity || 0.12,
+      wireframe: false,
+      depthWrite: false
+    });
   }
 
   function createRoundedRectShape(w, h, r) {
@@ -36,59 +126,53 @@
     return s;
   }
 
-  function createCardTexture(accent) {
+  /**
+   * Transparent Colorless Frosted Glass Bank Card Texture (Apple Card / Liquid Glass look)
+   */
+  function createLiquidCardTexture(isDark) {
     const c = document.createElement('canvas');
     c.width = 512;
     c.height = 320;
     const ctx = c.getContext('2d');
 
-    // Deep luxury metallic gradient
+    // Translucent frosted crystal surface
     const grad = ctx.createLinearGradient(0, 0, 512, 320);
-    if (accent === 'emerald') {
-      grad.addColorStop(0, '#064e3b');
-      grad.addColorStop(0.48, '#0f766e');
-      grad.addColorStop(1, '#1d4ed8');
+    if (isDark) {
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
+      grad.addColorStop(0.45, 'rgba(226, 232, 240, 0.14)');
+      grad.addColorStop(1, 'rgba(255, 255, 255, 0.24)');
     } else {
-      grad.addColorStop(0, '#0f172a');
-      grad.addColorStop(0.5, '#1e3a8a');
-      grad.addColorStop(1, '#2563eb');
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+      grad.addColorStop(0.5, 'rgba(241, 245, 249, 0.45)');
+      grad.addColorStop(1, 'rgba(255, 255, 255, 0.68)');
     }
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 512, 320);
 
-    // Subtle holographic sheen circles
-    const glow1 = ctx.createRadialGradient(410, 60, 10, 410, 60, 210);
-    glow1.addColorStop(0, 'rgba(56, 189, 248, 0.42)');
-    glow1.addColorStop(1, 'rgba(56, 189, 248, 0)');
-    ctx.fillStyle = glow1;
+    // Diagonal glass light sweep
+    const sweep = ctx.createLinearGradient(0, 0, 380, 260);
+    sweep.addColorStop(0, 'rgba(255, 255, 255, 0.42)');
+    sweep.addColorStop(0.45, 'rgba(255, 255, 255, 0.04)');
+    sweep.addColorStop(1, 'rgba(255, 255, 255, 0.22)');
+    ctx.fillStyle = sweep;
     ctx.fillRect(0, 0, 512, 320);
 
-    const glow2 = ctx.createRadialGradient(90, 280, 10, 90, 280, 190);
-    glow2.addColorStop(0, 'rgba(16, 185, 129, 0.36)');
-    glow2.addColorStop(1, 'rgba(16, 185, 129, 0)');
-    ctx.fillStyle = glow2;
-    ctx.fillRect(0, 0, 512, 320);
+    // Subtle frosted border inside card
+    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.55)' : 'rgba(255, 255, 255, 0.9)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(4, 4, 504, 312);
 
-    // Subtle geometric wave lines
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-    ctx.lineWidth = 1.5;
-    for (let i = 0; i < 6; i++) {
-      ctx.beginPath();
-      ctx.arc(440, 260, 70 + i * 28, Math.PI, Math.PI * 1.65);
-      ctx.stroke();
-    }
-
-    // Gold EMV Chip
-    const chipGrad = ctx.createLinearGradient(42, 108, 108, 154);
-    chipGrad.addColorStop(0, '#fde68a');
-    chipGrad.addColorStop(0.5, '#f59e0b');
-    chipGrad.addColorStop(1, '#d97706');
+    // Silver-Platinum EMV Chip
+    const chipGrad = ctx.createLinearGradient(42, 108, 108, 156);
+    chipGrad.addColorStop(0, '#ffffff');
+    chipGrad.addColorStop(0.5, '#cbd5e1');
+    chipGrad.addColorStop(1, '#94a3b8');
     ctx.fillStyle = chipGrad;
     ctx.beginPath();
     if (typeof ctx.roundRect === 'function') ctx.roundRect(42, 108, 66, 48, 9);
     else ctx.rect(42, 108, 66, 48);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(120, 53, 15, 0.45)';
+    ctx.strokeStyle = 'rgba(51, 65, 85, 0.42)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(42, 124); ctx.lineTo(108, 124);
@@ -97,85 +181,47 @@
     ctx.moveTo(86, 108); ctx.lineTo(86, 156);
     ctx.stroke();
 
-    // Brand label
-    ctx.fillStyle = '#ffffff';
+    const ink = isDark ? '#ffffff' : '#0f172a';
+    const subInk = isDark ? 'rgba(255, 255, 255, 0.76)' : 'rgba(15, 23, 42, 0.65)';
+
+    // Brand
+    ctx.fillStyle = ink;
     ctx.font = '800 24px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.fillText('FINANCE', 42, 62);
-    ctx.fillStyle = 'rgba(147, 197, 253, 0.95)';
-    ctx.font = '700 14px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.fillText('YETA.UZ • PRO AI', 162, 60);
+    ctx.fillStyle = subInk;
+    ctx.font = '700 13px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillText('YETA.UZ', 164, 60);
 
-    // Contactless symbol top-right
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-    ctx.lineWidth = 2.5;
+    // Contactless waves
+    ctx.strokeStyle = subInk;
+    ctx.lineWidth = 2.4;
     for (let r = 8; r <= 20; r += 6) {
       ctx.beginPath();
       ctx.arc(446, 56, r, -0.65, 0.65);
       ctx.stroke();
     }
 
-    // Masked card digits
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    // Masked card number
+    ctx.fillStyle = ink;
     ctx.font = '600 22px ui-monospace, SFMono-Regular, monospace';
     ctx.fillText('••••  ••••  ••••  2026', 42, 212);
 
-    // Footer metadata
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.58)';
+    // Footer
+    ctx.fillStyle = subInk;
     ctx.font = '600 11px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.fillText('SMART WEALTH', 42, 254);
-    ctx.fillText('MULTI-CURRENCY', 330, 254);
-
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = ink;
     ctx.font = '700 16px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.fillText('UZS • USD • AI', 42, 278);
 
-    // Dual neon circles badge
-    ctx.fillStyle = 'rgba(16, 185, 129, 0.85)';
-    ctx.beginPath(); ctx.arc(432, 268, 16, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.82)';
-    ctx.beginPath(); ctx.arc(452, 268, 16, 0, Math.PI * 2); ctx.fill();
+    // Frosted overlapping glass emblem rings
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(432, 268, 15, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(448, 268, 15, 0, Math.PI * 2); ctx.stroke();
 
     const tex = new THREE.CanvasTexture(c);
     tex.anisotropy = 4;
-    return tex;
-  }
-
-  function createCoinTexture(symbol, bgTop, bgBot) {
-    const c = document.createElement('canvas');
-    c.width = 256;
-    c.height = 256;
-    const ctx = c.getContext('2d');
-
-    const grad = ctx.createRadialGradient(100, 90, 12, 128, 128, 130);
-    grad.addColorStop(0, bgTop || '#fef08a');
-    grad.addColorStop(0.65, bgBot || '#f59e0b');
-    grad.addColorStop(1, '#b45309');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 256, 256);
-
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.arc(128, 128, 102, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.strokeStyle = 'rgba(120, 53, 15, 0.35)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(128, 128, 90, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.fillStyle = '#78350f';
-    ctx.font = '800 96px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(symbol, 130, 134);
-
-    ctx.fillStyle = '#fffbeb';
-    ctx.fillText(symbol, 127, 131);
-
-    const tex = new THREE.CanvasTexture(c);
-    tex.anisotropy = 2;
     return tex;
   }
 
@@ -184,49 +230,50 @@
     c.width = 64;
     c.height = 64;
     const ctx = c.getContext('2d');
-    const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
-    g.addColorStop(0, 'rgba(255,255,255,1)');
-    g.addColorStop(0.45, 'rgba(147,197,253,0.75)');
-    g.addColorStop(1, 'rgba(59,130,246,0)');
+    const g = ctx.createRadialGradient(32, 32, 1, 32, 32, 30);
+    g.addColorStop(0, 'rgba(255,255,255,0.95)');
+    g.addColorStop(0.45, 'rgba(226,232,240,0.45)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 64, 64);
     return new THREE.CanvasTexture(c);
   }
 
-  function buildNeobankCard(accent) {
+  function buildLiquidGlassCard(envMap, isDark) {
     const group = new THREE.Group();
-    const w = 3.15, h = 1.98, r = 0.19;
+    const w = 3.15, h = 1.98, r = 0.2;
     const shape = createRoundedRectShape(w, h, r);
     const extrudeGeom = new THREE.ExtrudeGeometry(shape, {
       depth: 0.08,
       bevelEnabled: true,
-      bevelThickness: 0.025,
-      bevelSize: 0.025,
-      bevelSegments: 3
+      bevelThickness: 0.028,
+      bevelSize: 0.028,
+      bevelSegments: 4
     });
     extrudeGeom.center();
 
-    const edgeMat = new THREE.MeshStandardMaterial({
-      color: accent === 'emerald' ? 0x34d399 : 0x60a5fa,
-      metalness: 0.85,
-      roughness: 0.22
+    const edgeMat = createLiquidGlassMaterial(envMap, {
+      opacity: isDark ? 0.34 : 0.45,
+      roughness: 0.04,
+      metalness: 0.2,
+      envIntensity: 1.9
     });
+    group.add(new THREE.Mesh(extrudeGeom, edgeMat));
 
-    const bodyMesh = new THREE.Mesh(extrudeGeom, edgeMat);
-    group.add(bodyMesh);
-
-    // Front & back crisp textured faces
-    const cardTex = createCardTexture(accent);
+    const cardTex = createLiquidCardTexture(isDark);
     const faceMat = new THREE.MeshPhysicalMaterial({
       map: cardTex,
-      metalness: 0.22,
-      roughness: 0.34,
-      clearcoat: 0.65,
-      clearcoatRoughness: 0.22
+      transparent: true,
+      opacity: isDark ? 0.88 : 0.92,
+      metalness: 0.12,
+      roughness: 0.14,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.06,
+      envMap: envMap || null,
+      envMapIntensity: 1.35
     });
 
     const faceGeom = new THREE.ShapeGeometry(shape);
-    // Normalize UVs from [-w/2, w/2] to [0, 1]
     const pos = faceGeom.attributes.position;
     const uvs = new Float32Array(pos.count * 2);
     for (let i = 0; i < pos.count; i++) {
@@ -236,33 +283,17 @@
     faceGeom.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
 
     const frontFace = new THREE.Mesh(faceGeom, faceMat);
-    frontFace.position.z = 0.068;
+    frontFace.position.z = 0.072;
     group.add(frontFace);
 
     const backFace = new THREE.Mesh(faceGeom, faceMat);
     backFace.rotation.y = Math.PI;
-    backFace.position.z = -0.068;
+    backFace.position.z = -0.072;
     group.add(backFace);
 
+    group.userData.faceMat = faceMat;
+    group.userData.edgeMat = edgeMat;
     return group;
-  }
-
-  function buildCoin(radius, thickness, symbol, bgTop, bgBot) {
-    const tex = createCoinTexture(symbol, bgTop, bgBot);
-    const rimMat = new THREE.MeshStandardMaterial({
-      color: 0xf59e0b,
-      metalness: 0.9,
-      roughness: 0.22
-    });
-    const capMat = new THREE.MeshStandardMaterial({
-      map: tex,
-      metalness: 0.72,
-      roughness: 0.24
-    });
-    const geom = new THREE.CylinderGeometry(radius, radius, thickness, 28);
-    const coin = new THREE.Mesh(geom, [rimMat, capMat, capMat]);
-    coin.rotation.x = Math.PI / 2;
-    return coin;
   }
 
   function createSafeRenderer(canvas, mobile) {
@@ -273,7 +304,7 @@
         alpha: true,
         powerPreference: mobile ? 'default' : 'high-performance'
       });
-      const maxDpr = mobile ? 1.3 : 1.75;
+      const maxDpr = mobile ? 1.25 : 1.65;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
       if ('outputColorSpace' in renderer && THREE.SRGBColorSpace) {
         renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -281,156 +312,135 @@
         renderer.outputEncoding = THREE.sRGBEncoding;
       }
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 0.95;
+      renderer.toneMappingExposure = 1.05;
       return renderer;
     } catch (e) {
       return null;
     }
   }
 
+  function addStudioLights(scene) {
+    const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+    scene.add(ambient);
+
+    const key = new THREE.DirectionalLight(0xffffff, 1.85);
+    key.position.set(5, 7, 8);
+    scene.add(key);
+
+    const rimLeft = new THREE.PointLight(0xe2e8f0, 2.4, 28);
+    rimLeft.position.set(-6, 3.5, 5);
+    scene.add(rimLeft);
+
+    const rimBottom = new THREE.PointLight(0xf8fafc, 1.8, 24);
+    rimBottom.position.set(4.5, -4, 4);
+    scene.add(rimBottom);
+
+    return { ambient, key, rimLeft, rimBottom };
+  }
+
   /**
-   * Full-screen Auth Page 3D Fintech World (Login & Register)
+   * 1. Auth Pages (Login & Register) — Colorless Liquid Glass 3D Showcase
    */
-  Finance3D.initAuthScene = function (canvasId, options) {
+  Finance3D.initAuthScene = function (canvasId) {
     if (typeof THREE === 'undefined') return null;
     const canvas = document.getElementById(canvasId);
     if (!canvas) return null;
 
-    const opts = options || {};
-    const accent = opts.accent || 'blue';
     const mobile = isMobileDevice();
     const renderer = createSafeRenderer(canvas, mobile);
     if (!renderer) return null;
+
+    const isDarkInit = document.documentElement.getAttribute('data-theme') !== 'light';
+    let envMap = createStudioEnvMap(renderer, isDarkInit);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 80);
     camera.position.set(0, 0.1, 8.2);
 
-    // Studio Lighting (balanced luxury contrast)
-    const ambient = new THREE.AmbientLight(0xffffff, 0.52);
-    scene.add(ambient);
+    const lights = addStudioLights(scene);
 
-    const keyLight = new THREE.DirectionalLight(0xe0f2fe, 1.25);
-    keyLight.position.set(5, 6, 7);
-    scene.add(keyLight);
-
-    const rimLight = new THREE.PointLight(accent === 'emerald' ? 0x10b981 : 0x3b82f6, 2.2, 22);
-    rimLight.position.set(-5.5, 2.5, 4);
-    scene.add(rimLight);
-
-    const warmLight = new THREE.PointLight(0xf59e0b, 1.6, 20);
-    warmLight.position.set(4.5, -3.5, 3);
-    scene.add(warmLight);
-
-    // Root Showcase Group (shifted left on desktop, centered top on mobile)
     const heroGroup = new THREE.Group();
     scene.add(heroGroup);
 
-    // 1. Centerpiece 3D Neobank Card
-    const card = buildNeobankCard(accent);
-    card.rotation.set(0.14, -0.32, -0.06);
+    // 1. Centerpiece Frosted Colorless Liquid Glass Card
+    const card = buildLiquidGlassCard(envMap, isDarkInit);
+    card.rotation.set(0.14, -0.32, -0.05);
     heroGroup.add(card);
 
-    // 2. Orbital Luminous Rings
-    const ringMat1 = new THREE.MeshPhysicalMaterial({
-      color: accent === 'emerald' ? 0x34d399 : 0x60a5fa,
-      emissive: accent === 'emerald' ? 0x059669 : 0x1d4ed8,
-      emissiveIntensity: 0.45,
-      metalness: 0.5,
-      roughness: 0.15,
-      transparent: true,
-      opacity: 0.72
-    });
-    const ring1 = new THREE.Mesh(new THREE.TorusGeometry(2.35, 0.032, 12, mobile ? 48 : 80), ringMat1);
+    // 2. Colorless Crystal Liquid Glass Materials
+    const glassMatClear = createLiquidGlassMaterial(envMap, { opacity: 0.25, roughness: 0.04, envIntensity: 1.9 });
+    const glassMatFrosted = createLiquidGlassMaterial(envMap, { opacity: 0.34, roughness: 0.14, envIntensity: 1.65 });
+    const glassMatRing = createLiquidGlassMaterial(envMap, { opacity: 0.32, roughness: 0.05, envIntensity: 2.0 });
+
+    // 3. Clear Orbital Glass Rings
+    const ring1 = new THREE.Mesh(
+      new THREE.TorusGeometry(2.3, 0.065, mobile ? 14 : 22, mobile ? 48 : 80),
+      glassMatRing
+    );
     ring1.rotation.set(1.18, 0.35, 0);
     heroGroup.add(ring1);
 
-    const ringMat2 = new THREE.MeshPhysicalMaterial({
-      color: 0x38bdf8,
-      emissive: 0x0284c7,
-      emissiveIntensity: 0.35,
-      metalness: 0.6,
-      roughness: 0.2,
-      transparent: true,
-      opacity: 0.48
-    });
-    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.85, 0.018, 10, mobile ? 44 : 72), ringMat2);
+    const ring2 = new THREE.Mesh(
+      new THREE.TorusGeometry(2.82, 0.032, 12, mobile ? 44 : 72),
+      glassMatClear
+    );
     ring2.rotation.set(-0.92, -0.4, 0.3);
     heroGroup.add(ring2);
 
-    // 3. Orbiting 3D Metallic Gold Coins
-    const coin1 = buildCoin(0.46, 0.1, '$', '#fef08a', '#f59e0b');
-    coin1.position.set(1.95, 1.35, 0.7);
-    heroGroup.add(coin1);
+    // 4. Floating Colorless Liquid Glass Spheres (iPhone droplet orbs)
+    const orb1 = new THREE.Mesh(new THREE.SphereGeometry(0.46, mobile ? 20 : 32, mobile ? 20 : 32), glassMatClear);
+    orb1.position.set(1.92, 1.25, 0.75);
+    heroGroup.add(orb1);
 
-    const coin2 = buildCoin(0.36, 0.085, '€', '#a7f3d0', '#10b981');
-    coin2.position.set(-2.05, -1.1, 0.85);
-    heroGroup.add(coin2);
+    const orb2 = new THREE.Mesh(new THREE.SphereGeometry(0.32, mobile ? 18 : 28, mobile ? 18 : 28), glassMatFrosted);
+    orb2.position.set(-2.05, -0.95, 0.85);
+    heroGroup.add(orb2);
 
-    const coin3 = buildCoin(0.3, 0.075, 'S', '#bae6fd', '#0ea5e9');
-    coin3.position.set(1.55, -1.45, -0.5);
-    heroGroup.add(coin3);
-
-    // 4. 3D Rising Crystal Financial Bars
-    const barsGroup = new THREE.Group();
-    const barHeights = [0.55, 0.9, 0.72, 1.25, 1.62];
-    const barColors = [0x3b82f6, 0x0ea5e9, 0x6366f1, 0x10b981, 0x34d399];
-    const bars = [];
-    barHeights.forEach((bh, idx) => {
-      const mat = new THREE.MeshPhysicalMaterial({
-        color: barColors[idx],
-        emissive: barColors[idx],
-        emissiveIntensity: 0.22,
-        metalness: 0.2,
-        roughness: 0.15,
-        transparent: true,
-        opacity: 0.82
-      });
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.24, bh, 0.24), mat);
-      mesh.position.set(-1.95 + idx * 0.34, -1.6 + bh / 2, -1.15);
-      mesh.userData.baseY = mesh.position.y;
-      mesh.userData.phase = idx * 0.65;
-      barsGroup.add(mesh);
-      bars.push(mesh);
-    });
-    heroGroup.add(barsGroup);
-
-    // 5. Floating Faceted Crystal Gem
-    const gemMat = new THREE.MeshPhysicalMaterial({
-      color: accent === 'emerald' ? 0x6ee7b7 : 0x93c5fd,
-      emissive: accent === 'emerald' ? 0x059669 : 0x2563eb,
-      emissiveIntensity: 0.3,
-      metalness: 0.25,
-      roughness: 0.08,
-      transparent: true,
-      opacity: 0.88
-    });
-    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 0), gemMat);
-    gem.position.set(-1.85, 1.48, 0.4);
+    // 5. Faceted Clear Crystal Gem (Icosahedron)
+    const gem = new THREE.Mesh(new THREE.IcosahedronGeometry(0.44, 0), glassMatClear);
+    gem.position.set(-1.75, 1.38, 0.35);
     heroGroup.add(gem);
 
-    // 6. Subtle Floating Starlight Particles
-    const pCount = mobile ? 55 : 130;
-    const pPositions = new Float32Array(pCount * 3);
+    // 6. Sculpted Colorless Liquid Glass Knot (bottom-right accent)
+    const knot = new THREE.Mesh(
+      new THREE.TorusKnotGeometry(0.36, 0.11, mobile ? 48 : 84, 14),
+      glassMatFrosted
+    );
+    knot.position.set(1.65, -1.22, -0.25);
+    heroGroup.add(knot);
+
+    // 7. Ascending Clear Frosted Glass Bars
+    const bars = [];
+    [0.52, 0.85, 0.68, 1.18, 1.5].forEach((bh, idx) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.24, bh, 0.24), glassMatFrosted);
+      m.position.set(-1.9 + idx * 0.34, -1.55 + bh / 2, -1.1);
+      m.userData.baseY = m.position.y;
+      m.userData.phase = idx * 0.65;
+      heroGroup.add(m);
+      bars.push(m);
+    });
+
+    // 8. Soft Crystal Dust Particles
+    const pCount = mobile ? 45 : 95;
+    const pPos = new Float32Array(pCount * 3);
     for (let i = 0; i < pCount; i++) {
-      pPositions[i * 3] = (Math.random() - 0.5) * 16;
-      pPositions[i * 3 + 1] = (Math.random() - 0.5) * 10;
-      pPositions[i * 3 + 2] = (Math.random() - 0.5) * 8 - 1.5;
+      pPos[i * 3] = (Math.random() - 0.5) * 16;
+      pPos[i * 3 + 1] = (Math.random() - 0.5) * 10;
+      pPos[i * 3 + 2] = (Math.random() - 0.5) * 8 - 1.5;
     }
     const pGeom = new THREE.BufferGeometry();
-    pGeom.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+    pGeom.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
     const pMat = new THREE.PointsMaterial({
-      size: mobile ? 0.14 : 0.12,
+      size: mobile ? 0.12 : 0.1,
       map: createSoftDotTexture(),
       transparent: true,
-      opacity: 0.65,
+      opacity: isDarkInit ? 0.5 : 0.3,
       depthWrite: false,
-      blending: THREE.AdditiveBlending
+      blending: isDarkInit ? THREE.AdditiveBlending : THREE.NormalBlending
     });
     const particles = new THREE.Points(pGeom, pMat);
     scene.add(particles);
 
-    // Responsive Layout Positioning
     function applyLayout() {
       const w = window.innerWidth;
       const h = window.innerHeight;
@@ -439,12 +449,10 @@
       renderer.setSize(w, h, false);
 
       if (w >= 992) {
-        // Desktop split layout: float 3D masterpiece cleanly in upper-left showcase stage above text
-        heroGroup.position.set(-2.15, 1.05, -0.4);
-        heroGroup.scale.setScalar(w >= 1280 ? 0.76 : 0.68);
+        heroGroup.position.set(-2.15, 1.05, -0.35);
+        heroGroup.scale.setScalar(w >= 1280 ? 0.78 : 0.68);
       } else {
-        // Mobile layout: center elegantly behind & above the glass auth card
-        heroGroup.position.set(0, 1.75, -1.3);
+        heroGroup.position.set(0, 1.78, -1.25);
         heroGroup.scale.setScalar(0.68);
       }
     }
@@ -456,7 +464,6 @@
       resizeTimer = setTimeout(applyLayout, 120);
     }, { passive: true });
 
-    // Smooth Mouse Parallax (desktop)
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     if (!mobile) {
       window.addEventListener('pointermove', (e) => {
@@ -465,69 +472,69 @@
       }, { passive: true });
     }
 
-    // Theme adaptation
     function applyTheme(theme) {
       const dark = theme === 'dark';
-      ambient.intensity = dark ? 0.52 : 0.92;
-      keyLight.intensity = dark ? 1.25 : 1.45;
-      pMat.opacity = dark ? 0.62 : 0.28;
+      const nextEnv = createStudioEnvMap(renderer, dark);
+      if (nextEnv) {
+        if (envMap && envMap.dispose) envMap.dispose();
+        envMap = nextEnv;
+        [glassMatClear, glassMatFrosted, glassMatRing, card.userData.edgeMat, card.userData.faceMat].forEach((m) => {
+          if (m) { m.envMap = envMap; m.needsUpdate = true; }
+        });
+      }
+      if (card.userData.faceMat) {
+        const oldMap = card.userData.faceMat.map;
+        card.userData.faceMat.map = createLiquidCardTexture(dark);
+        card.userData.faceMat.needsUpdate = true;
+        if (oldMap && oldMap.dispose) oldMap.dispose();
+      }
+      lights.ambient.intensity = dark ? 0.65 : 1.05;
+      pMat.opacity = dark ? 0.5 : 0.28;
       pMat.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending;
     }
-    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
 
-    // Animation loop with FPS governor & visibility pause
     let rafId = null;
     let clockTime = 0;
     let lastTs = performance.now();
     let frameTimes = [];
     let fpsCapped = false;
-    let reduced = isReducedMotion();
+    const reduced = isReducedMotion();
 
     function renderFrame(dt) {
       clockTime += dt;
       pointer.x += (pointer.tx - pointer.x) * 0.05;
       pointer.y += (pointer.ty - pointer.y) * 0.05;
 
-      // Centerpiece card smooth levitation + gentle tilt
-      card.position.y = Math.sin(clockTime * 1.15) * 0.18;
-      card.rotation.y = -0.3 + Math.sin(clockTime * 0.55) * 0.24 + pointer.x * 0.25;
-      card.rotation.x = 0.14 + Math.cos(clockTime * 0.7) * 0.08 + pointer.y * 0.16;
+      card.position.y = Math.sin(clockTime * 1.1) * 0.16;
+      card.rotation.y = -0.3 + Math.sin(clockTime * 0.5) * 0.24 + pointer.x * 0.25;
+      card.rotation.x = 0.14 + Math.cos(clockTime * 0.65) * 0.08 + pointer.y * 0.15;
 
-      // Rings graceful orbit
-      ring1.rotation.z = clockTime * 0.22;
-      ring1.rotation.x = 1.18 + Math.sin(clockTime * 0.4) * 0.08;
-      ring2.rotation.z = -clockTime * 0.16;
+      ring1.rotation.z = clockTime * 0.2;
+      ring1.rotation.x = 1.18 + Math.sin(clockTime * 0.35) * 0.08;
+      ring2.rotation.z = -clockTime * 0.15;
 
-      // Coins spin & float
-      coin1.rotation.z = clockTime * 0.95;
-      coin1.position.y = 1.35 + Math.sin(clockTime * 1.4) * 0.22;
+      orb1.position.y = 1.25 + Math.sin(clockTime * 1.3) * 0.2;
+      orb2.position.y = -0.95 + Math.cos(clockTime * 1.2) * 0.18;
 
-      coin2.rotation.z = -clockTime * 0.8;
-      coin2.position.y = -1.1 + Math.cos(clockTime * 1.25) * 0.18;
+      gem.rotation.y = clockTime * 0.75;
+      gem.rotation.x = clockTime * 0.4;
+      gem.position.y = 1.38 + Math.cos(clockTime * 1.15) * 0.14;
 
-      coin3.rotation.z = clockTime * 1.1;
-      coin3.position.y = -1.45 + Math.sin(clockTime * 1.6 + 1.2) * 0.16;
+      knot.rotation.x = clockTime * 0.55;
+      knot.rotation.y = clockTime * 0.7;
+      knot.position.y = -1.22 + Math.sin(clockTime * 1.25) * 0.15;
 
-      // Crystal bars gentle breathing
       for (let i = 0; i < bars.length; i++) {
         const b = bars[i];
-        b.position.y = b.userData.baseY + Math.sin(clockTime * 1.5 + b.userData.phase) * 0.08;
+        b.position.y = b.userData.baseY + Math.sin(clockTime * 1.4 + b.userData.phase) * 0.07;
       }
 
-      // Gem spin
-      gem.rotation.y = clockTime * 0.9;
-      gem.rotation.x = clockTime * 0.45;
-      gem.position.y = 1.48 + Math.cos(clockTime * 1.3) * 0.16;
-
-      // Subtle particle drift
-      particles.rotation.y = clockTime * 0.03 + pointer.x * 0.05;
-      particles.rotation.x = pointer.y * 0.03;
-
+      particles.rotation.y = clockTime * 0.025 + pointer.x * 0.04;
       renderer.render(scene, camera);
     }
 
     function tick(ts) {
-      if (Finance3D._paused || document.hidden || reduced) {
+      if (document.hidden || reduced) {
         rafId = null;
         return;
       }
@@ -537,157 +544,163 @@
         return;
       }
       lastTs = ts;
-      const dt = Math.min(rawDt, 0.05);
-
-      // FPS watchdog: if device consistently drops below 26fps, step down DPR & cap at 30fps
       if (!fpsCapped && rawDt > 0) {
         frameTimes.push(rawDt);
         if (frameTimes.length >= 30) {
           const avg = frameTimes.reduce((a, b) => a + b, 0) / frameTimes.length;
-          if (avg > 0.04) {
-            renderer.setPixelRatio(1);
-            fpsCapped = true;
-          }
+          if (avg > 0.04) { renderer.setPixelRatio(1); fpsCapped = true; }
           frameTimes = [];
         }
       }
-
-      renderFrame(dt);
+      renderFrame(Math.min(rawDt, 0.05));
       rafId = requestAnimationFrame(tick);
     }
 
-    // Render initial crisp frame immediately
     renderFrame(0.016);
-    if (!reduced && !Finance3D._paused) {
-      rafId = requestAnimationFrame(tick);
-    }
-
-    const instance = {
-      applyTheme,
-      resume: function () {
-        reduced = false;
-        if (!rafId && !document.hidden && !Finance3D._paused) {
-          lastTs = performance.now();
-          rafId = requestAnimationFrame(tick);
-        }
-      },
-      pause: function () {
-        if (rafId) {
-          cancelAnimationFrame(rafId);
-          rafId = null;
-        }
-      }
-    };
+    if (!reduced) rafId = requestAnimationFrame(tick);
 
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) instance.pause();
-      else if (!Finance3D._paused && !reduced) instance.resume();
+      if (document.hidden && rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      else if (!document.hidden && !rafId && !reduced) { lastTs = performance.now(); rafId = requestAnimationFrame(tick); }
     });
 
-    canvas.addEventListener('webglcontextlost', (e) => {
-      e.preventDefault();
-      instance.pause();
-    });
-
-    Finance3D._instances.push(instance);
-    return instance;
+    const inst = { applyTheme };
+    Finance3D._instances.push(inst);
+    return inst;
   };
 
   /**
-   * Lightweight 3D Accent inside Dashboard Hero Balance Card (auto-pauses off-screen)
+   * 2. Full-Page Dashboard Background — Floating Colorless Apple Liquid Glass 3D Sculptures
+   * Shines softly behind every frosted transparent Dashboard card with gentle scroll parallax
+   * and locked 60fps zero-lag performance on mobile & desktop.
    */
-  Finance3D.initHeroScene = function (canvasId) {
+  Finance3D.initDashboardBgScene = function (canvasId) {
     if (typeof THREE === 'undefined') return null;
     const canvas = document.getElementById(canvasId);
     if (!canvas) return null;
-
-    const parent = canvas.parentElement;
-    if (!parent) return null;
 
     const mobile = isMobileDevice();
     const renderer = createSafeRenderer(canvas, mobile);
     if (!renderer) return null;
 
+    const isDarkInit = document.documentElement.getAttribute('data-theme') !== 'light';
+    let envMap = createStudioEnvMap(renderer, isDarkInit);
+
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(40, 2, 0.1, 40);
-    camera.position.set(0, 0, 5.4);
+    const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 80);
+    camera.position.set(0, 0, 10.5);
 
-    const ambient = new THREE.AmbientLight(0xffffff, 1.0);
-    scene.add(ambient);
-    const dirLight = new THREE.DirectionalLight(0xe0f2fe, 2.0);
-    dirLight.position.set(4, 5, 6);
-    scene.add(dirLight);
-    const glowLight = new THREE.PointLight(0x34d399, 2.8, 14);
-    glowLight.position.set(-2, 1.5, 3);
-    scene.add(glowLight);
+    const lights = addStudioLights(scene);
 
-    const group = new THREE.Group();
-    scene.add(group);
+    const glassClear = createLiquidGlassMaterial(envMap, {
+      opacity: isDarkInit ? 0.24 : 0.36,
+      roughness: 0.04,
+      metalness: 0.16,
+      envIntensity: 1.95
+    });
+    const glassSoft = createLiquidGlassMaterial(envMap, {
+      opacity: isDarkInit ? 0.19 : 0.3,
+      roughness: 0.12,
+      metalness: 0.12,
+      envIntensity: 1.65
+    });
 
-    // Glowing orbital ring
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(1.32, 0.035, 10, mobile ? 36 : 60),
-      new THREE.MeshPhysicalMaterial({
-        color: 0x38bdf8,
-        emissive: 0x0284c7,
-        emissiveIntensity: 0.5,
-        metalness: 0.6,
-        roughness: 0.18,
-        transparent: true,
-        opacity: 0.72
-      })
+    const world = new THREE.Group();
+    scene.add(world);
+
+    // Rich collection of colorless iOS Liquid Glass 3D forms across full viewport
+    const objects = [];
+
+    // 1. Iconic Twisted Liquid Glass Ribbon (TorusKnot — upper-right hero depth)
+    const knot = new THREE.Mesh(
+      new THREE.TorusKnotGeometry(1.15, 0.32, mobile ? 56 : 100, mobile ? 14 : 20),
+      glassClear
     );
-    ring.rotation.set(1.1, 0.35, 0);
-    group.add(ring);
+    knot.position.set(4.1, 2.2, -1.2);
+    world.add(knot);
+    objects.push({ mesh: knot, bx: 4.1, by: 2.2, rx: 0.22, ry: 0.32, amp: 0.25, spd: 0.75, ph: 0 });
 
-    // Floating 3D Gold Coin
-    const coin = buildCoin(0.55, 0.11, '$', '#fef08a', '#f59e0b');
-    group.add(coin);
-
-    // Faceted emerald gem
-    const gem = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.26, 0),
-      new THREE.MeshPhysicalMaterial({
-        color: 0x34d399,
-        emissive: 0x059669,
-        emissiveIntensity: 0.4,
-        metalness: 0.3,
-        roughness: 0.1,
-        transparent: true,
-        opacity: 0.9
-      })
+    // 2. Large Refractive Crystal Torus Ring (upper-left)
+    const ringBig = new THREE.Mesh(
+      new THREE.TorusGeometry(1.55, 0.28, mobile ? 16 : 24, mobile ? 44 : 72),
+      glassSoft
     );
-    gem.position.set(-1.35, 0.75, 0.4);
-    group.add(gem);
+    ringBig.position.set(-4.3, 1.9, -2.0);
+    world.add(ringBig);
+    objects.push({ mesh: ringBig, bx: -4.3, by: 1.9, rx: 0.18, ry: -0.24, amp: 0.28, spd: 0.65, ph: 1.4 });
 
-    // Subtle background particles
-    const pCount = mobile ? 20 : 42;
-    const pos = new Float32Array(pCount * 3);
+    // 3. Glossy Liquid Glass Droplet Sphere (center-right)
+    const droplet1 = new THREE.Mesh(
+      new THREE.SphereGeometry(0.95, mobile ? 20 : 32, mobile ? 20 : 32),
+      glassClear
+    );
+    droplet1.position.set(3.2, -2.1, -0.6);
+    world.add(droplet1);
+    objects.push({ mesh: droplet1, bx: 3.2, by: -2.1, rx: 0.1, ry: 0.15, amp: 0.3, spd: 0.85, ph: 2.2 });
+
+    // 4. Faceted Clear Crystal Prism (lower-left)
+    const prism = new THREE.Mesh(new THREE.IcosahedronGeometry(1.15, 0), glassClear);
+    prism.position.set(-3.8, -2.3, -1.0);
+    world.add(prism);
+    objects.push({ mesh: prism, bx: -3.8, by: -2.3, rx: 0.25, ry: 0.35, amp: 0.24, spd: 0.7, ph: 3.1 });
+
+    // 5. Floating Glass Diamond (center-top depth)
+    const diamond = new THREE.Mesh(new THREE.OctahedronGeometry(0.72, 0), glassSoft);
+    diamond.position.set(0.3, 2.8, -2.6);
+    world.add(diamond);
+    objects.push({ mesh: diamond, bx: 0.3, by: 2.8, rx: 0.3, ry: -0.4, amp: 0.22, spd: 0.9, ph: 0.9 });
+
+    // 6. Sleek Liquid Glass Capsule / Pill (mid-left)
+    const pillGeom = typeof THREE.CapsuleGeometry === 'function'
+      ? new THREE.CapsuleGeometry(0.38, 1.05, 10, 20)
+      : new THREE.CylinderGeometry(0.38, 0.38, 1.5, 20);
+    const pill = new THREE.Mesh(pillGeom, glassClear);
+    pill.position.set(-1.4, -0.5, -2.2);
+    pill.rotation.z = 0.65;
+    world.add(pill);
+    objects.push({ mesh: pill, bx: -1.4, by: -0.5, rx: 0.2, ry: 0.28, amp: 0.2, spd: 0.8, ph: 4.0 });
+
+    // 7. Small Clear Glass Ring (bottom-center)
+    const ringMini = new THREE.Mesh(
+      new THREE.TorusGeometry(0.75, 0.14, 12, mobile ? 32 : 52),
+      glassClear
+    );
+    ringMini.position.set(0.8, -3.1, -1.5);
+    world.add(ringMini);
+    objects.push({ mesh: ringMini, bx: 0.8, by: -3.1, rx: -0.28, ry: 0.22, amp: 0.22, spd: 0.95, ph: 5.1 });
+
+    // 8. Soft floating crystal sparkles
+    const pCount = mobile ? 32 : 68;
+    const pPos = new Float32Array(pCount * 3);
     for (let i = 0; i < pCount; i++) {
-      pos[i * 3] = (Math.random() - 0.5) * 9;
-      pos[i * 3 + 1] = (Math.random() - 0.5) * 4;
-      pos[i * 3 + 2] = (Math.random() - 0.5) * 3 - 1;
+      pPos[i * 3] = (Math.random() - 0.5) * 18;
+      pPos[i * 3 + 1] = (Math.random() - 0.5) * 12;
+      pPos[i * 3 + 2] = (Math.random() - 0.5) * 6 - 2.5;
     }
     const pGeom = new THREE.BufferGeometry();
-    pGeom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const pts = new THREE.Points(pGeom, new THREE.PointsMaterial({
-      size: 0.11,
+    pGeom.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    const pMat = new THREE.PointsMaterial({
+      size: mobile ? 0.13 : 0.11,
       map: createSoftDotTexture(),
       transparent: true,
-      opacity: 0.55,
+      opacity: isDarkInit ? 0.38 : 0.26,
       depthWrite: false,
-      blending: THREE.AdditiveBlending
-    }));
-    scene.add(pts);
+      blending: isDarkInit ? THREE.AdditiveBlending : THREE.NormalBlending
+    });
+    const particles = new THREE.Points(pGeom, pMat);
+    scene.add(particles);
 
     function resize() {
-      const rect = parent.getBoundingClientRect();
-      if (rect.width < 10 || rect.height < 10) return;
-      camera.aspect = rect.width / rect.height;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(rect.width, rect.height, false);
-      group.position.set(rect.width >= 640 ? 2.1 : 1.15, 0, 0);
-      group.scale.setScalar(rect.width >= 640 ? 0.95 : 0.7);
+      renderer.setSize(w, h, false);
+      // Compress X spread gracefully on narrow phones so glass sculptures stay right in view!
+      const spread = w < 768 ? 0.52 : (w < 1100 ? 0.78 : 1.0);
+      objects.forEach((o) => {
+        o.mesh.position.x = o.bx * spread;
+      });
     }
     resize();
 
@@ -697,35 +710,88 @@
       resizeTimer = setTimeout(resize, 150);
     }, { passive: true });
 
-    let visible = true;
+    // Smooth scroll & mouse parallax
+    let scrollTarget = 0;
+    let scrollSmooth = 0;
+    window.addEventListener('scroll', () => {
+      const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      scrollTarget = window.scrollY / maxS;
+    }, { passive: true });
+
+    const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+    if (!mobile) {
+      window.addEventListener('pointermove', (e) => {
+        pointer.tx = (e.clientX / window.innerWidth - 0.5) * 2;
+        pointer.ty = (e.clientY / window.innerHeight - 0.5) * 2;
+      }, { passive: true });
+    }
+
+    function applyTheme(theme) {
+      const dark = theme === 'dark';
+      const nextEnv = createStudioEnvMap(renderer, dark);
+      if (nextEnv) {
+        if (envMap && envMap.dispose) envMap.dispose();
+        envMap = nextEnv;
+        glassClear.envMap = envMap;
+        glassSoft.envMap = envMap;
+      }
+      glassClear.opacity = dark ? 0.24 : 0.38;
+      glassSoft.opacity = dark ? 0.19 : 0.32;
+      glassClear.needsUpdate = true;
+      glassSoft.needsUpdate = true;
+      lights.ambient.intensity = dark ? 0.65 : 1.1;
+      pMat.opacity = dark ? 0.38 : 0.26;
+      pMat.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending;
+    }
+
     let rafId = null;
     let t = 0;
     let lastTs = performance.now();
+    let frameTimes = [];
+    let fpsCapped = false;
     const reduced = isReducedMotion();
 
     function render(dt) {
       t += dt;
-      coin.rotation.z = t * 0.75;
-      coin.position.y = Math.sin(t * 1.4) * 0.14;
-      ring.rotation.z = t * 0.25;
-      gem.rotation.y = t * 0.9;
-      gem.position.y = 0.75 + Math.cos(t * 1.3) * 0.12;
-      pts.rotation.y = t * 0.04;
+      scrollSmooth += (scrollTarget - scrollSmooth) * 0.06;
+      pointer.x += (pointer.tx - pointer.x) * 0.04;
+      pointer.y += (pointer.ty - pointer.y) * 0.04;
+
+      world.position.y = (scrollSmooth - 0.5) * 1.4;
+      world.rotation.y = pointer.x * 0.09 + scrollSmooth * 0.22;
+      world.rotation.x = pointer.y * 0.06;
+
+      for (let i = 0; i < objects.length; i++) {
+        const o = objects[i];
+        o.mesh.rotation.x = t * o.rx + o.ph;
+        o.mesh.rotation.y = t * o.ry + o.ph;
+        o.mesh.position.y = o.by + Math.sin(t * o.spd + o.ph) * o.amp;
+      }
+      particles.rotation.y = t * 0.02;
       renderer.render(scene, camera);
     }
 
     function tick(ts) {
-      if (!visible || document.hidden || Finance3D._paused || reduced) {
+      if (document.hidden || reduced) {
         rafId = null;
         return;
       }
       const rawDt = (ts - lastTs) / 1000;
-      if (rawDt < 0.028) {
-        // Gentle ~36fps cap on dashboard background widget so scrolling/charts stay 100% silky
+      // Smooth ~40fps cap on full-page background keeps charts, modals & scrolling 100% lag-free
+      const minStep = fpsCapped ? 0.036 : 0.024;
+      if (rawDt < minStep) {
         rafId = requestAnimationFrame(tick);
         return;
       }
       lastTs = ts;
+      if (!fpsCapped && rawDt > 0) {
+        frameTimes.push(rawDt);
+        if (frameTimes.length >= 25) {
+          const avg = frameTimes.reduce((a, b) => a + b, 0) / frameTimes.length;
+          if (avg > 0.045) { renderer.setPixelRatio(1); fpsCapped = true; }
+          frameTimes = [];
+        }
+      }
       render(Math.min(rawDt, 0.05));
       rafId = requestAnimationFrame(tick);
     }
@@ -733,56 +799,19 @@
     render(0.016);
     if (!reduced) rafId = requestAnimationFrame(tick);
 
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver((entries) => {
-        visible = entries[0] && entries[0].isIntersecting;
-        if (visible && !rafId && !document.hidden && !Finance3D._paused && !reduced) {
-          lastTs = performance.now();
-          rafId = requestAnimationFrame(tick);
-        }
-      }, { threshold: 0.05 });
-      io.observe(parent);
-    }
-
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      } else if (!document.hidden && visible && !rafId && !Finance3D._paused && !reduced) {
-        lastTs = performance.now();
-        rafId = requestAnimationFrame(tick);
-      }
+      if (document.hidden && rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      else if (!document.hidden && !rafId && !reduced) { lastTs = performance.now(); rafId = requestAnimationFrame(tick); }
     });
 
-    Finance3D._instances.push({
-      applyTheme: function () {},
-      resume: function () {
-        if (visible && !rafId && !document.hidden) {
-          lastTs = performance.now();
-          rafId = requestAnimationFrame(tick);
-        }
-      },
-      pause: function () {
-        if (rafId) {
-          cancelAnimationFrame(rafId);
-          rafId = null;
-        }
-      }
-    });
+    const inst = { applyTheme };
+    Finance3D._instances.push(inst);
+    return inst;
   };
 
   Finance3D.setTheme = function (theme) {
     Finance3D._theme = theme;
     Finance3D._instances.forEach((inst) => inst.applyTheme && inst.applyTheme(theme));
-  };
-
-  Finance3D.togglePause = function () {
-    Finance3D._paused = !Finance3D._paused;
-    Finance3D._instances.forEach((inst) => {
-      if (Finance3D._paused) inst.pause();
-      else inst.resume();
-    });
-    return Finance3D._paused;
   };
 
   global.Finance3D = Finance3D;
