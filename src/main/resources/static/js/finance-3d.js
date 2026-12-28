@@ -685,63 +685,63 @@
     const objects = [];
     const allEnvMats = [];
 
-    // 1. Electric Sapphire-Blue Twisted Liquid Ribbon (upper-right hero glow)
-    const knotMat = makeGlossyMat(0x38bdf8, 0x1d4ed8, envMap, { emissiveIntensity: 0.36, metalness: 0.68, roughness: 0.1 });
-    const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(1.1, 0.3, mobile ? 64 : 100, 18), knotMat);
-    knot.position.set(4.0, 2.2, -1.2);
+    // 1. Deep Sapphire-Blue Twisted Liquid Ribbon (upper-right hero depth)
+    const knotMat = makeGlossyMat(0x2563eb, 0x1e40af, envMap, { emissiveIntensity: 0.2, metalness: 0.62, roughness: 0.16, envIntensity: 1.25 });
+    const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(1.05, 0.28, mobile ? 64 : 100, 18), knotMat);
+    knot.position.set(4.1, 2.2, -1.8);
     world.add(knot);
-    objects.push({ mesh: knot, bx: 4.0, by: 2.2, rx: 0.22, ry: 0.32, amp: 0.25, spd: 0.75, ph: 0 });
+    objects.push({ mesh: knot, bx: 4.1, by: 2.2, rx: 0.2, ry: 0.28, amp: 0.22, spd: 0.7, ph: 0 });
     allEnvMats.push(knotMat);
 
     // 2. Royal Violet-Indigo Glossy Torus Ring (upper-left)
-    const ringMat = makeGlossyMat(0x8b5cf6, 0x6d28d9, envMap, { emissiveIntensity: 0.34, metalness: 0.62, roughness: 0.12 });
-    const ringBig = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.26, 20, mobile ? 52 : 76), ringMat);
-    ringBig.position.set(-4.1, 1.9, -2.0);
+    const ringMat = makeGlossyMat(0x7c3aed, 0x5b21b6, envMap, { emissiveIntensity: 0.2, metalness: 0.58, roughness: 0.16, envIntensity: 1.25 });
+    const ringBig = new THREE.Mesh(new THREE.TorusGeometry(1.38, 0.24, 20, mobile ? 52 : 76), ringMat);
+    ringBig.position.set(-4.1, 1.9, -2.5);
     world.add(ringBig);
-    objects.push({ mesh: ringBig, bx: -4.1, by: 1.9, rx: 0.18, ry: -0.24, amp: 0.26, spd: 0.65, ph: 1.4 });
+    objects.push({ mesh: ringBig, bx: -4.1, by: 1.9, rx: 0.16, ry: -0.22, amp: 0.24, spd: 0.62, ph: 1.4 });
     allEnvMats.push(ringMat);
 
-    // 3. 24K Metallic Gold 3D Coin ($) (center-right)
-    const dashCoin = buildGlossyCoin(0.82, 0.18, '$', '#fef08a', '#f59e0b', '#b45309', 0xf59e0b, envMap);
-    dashCoin.position.set(3.2, -1.8, -0.8);
+    // 3. Warm 24K Metallic Gold 3D Coin ($) (center-right)
+    const dashCoin = buildGlossyCoin(0.76, 0.16, '$', '#fde68a', '#d97706', '#92400e', 0xd97706, envMap);
+    dashCoin.position.set(3.3, -1.8, -1.5);
     world.add(dashCoin);
-    objects.push({ mesh: dashCoin, bx: 3.2, by: -1.8, rx: 0, ry: 0, rz: 0.65, amp: 0.28, spd: 0.85, ph: 2.2, isCoin: true });
+    objects.push({ mesh: dashCoin, bx: 3.3, by: -1.8, rx: 0, ry: 0, rz: 0.55, amp: 0.24, spd: 0.8, ph: 2.2, isCoin: true });
     allEnvMats.push(...dashCoin.userData.mats);
 
-    // 4. Vibrant Emerald Faceted Crystal Gem (lower-left)
-    const gemMat = makeGlossyMat(0x10b981, 0x059669, envMap, { emissiveIntensity: 0.36, metalness: 0.52, roughness: 0.08 });
-    const prism = new THREE.Mesh(new THREE.OctahedronGeometry(1.05, 0), gemMat);
-    prism.position.set(-3.7, -2.2, -1.0);
+    // 4. Deep Emerald Faceted Crystal Gem (lower-left)
+    const gemMat = makeGlossyMat(0x059669, 0x047857, envMap, { emissiveIntensity: 0.2, metalness: 0.5, roughness: 0.14, envIntensity: 1.25 });
+    const prism = new THREE.Mesh(new THREE.OctahedronGeometry(1.0, 0), gemMat);
+    prism.position.set(-3.8, -2.2, -1.7);
     world.add(prism);
-    objects.push({ mesh: prism, bx: -3.7, by: -2.2, rx: 0.25, ry: 0.35, amp: 0.24, spd: 0.7, ph: 3.1 });
+    objects.push({ mesh: prism, bx: -3.8, by: -2.2, rx: 0.22, ry: 0.3, amp: 0.22, spd: 0.65, ph: 3.1 });
     allEnvMats.push(gemMat);
 
-    // 5. Glossy Cyan-Teal Liquid Orb (center-top)
-    const orbMat = makeGlossyMat(0x06b6d4, 0x0284c7, envMap, { emissiveIntensity: 0.32, metalness: 0.6, roughness: 0.08 });
-    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.74, 28, 28), orbMat);
-    orb.position.set(0.4, 2.9, -2.4);
+    // 5. Deep Teal-Cyan Liquid Orb (center-top)
+    const orbMat = makeGlossyMat(0x0284c7, 0x0369a1, envMap, { emissiveIntensity: 0.18, metalness: 0.56, roughness: 0.14, envIntensity: 1.2 });
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.68, 28, 28), orbMat);
+    orb.position.set(0.4, 2.9, -2.9);
     world.add(orb);
-    objects.push({ mesh: orb, bx: 0.4, by: 2.9, rx: 0.2, ry: -0.3, amp: 0.22, spd: 0.9, ph: 0.9 });
+    objects.push({ mesh: orb, bx: 0.4, by: 2.9, rx: 0.18, ry: -0.26, amp: 0.2, spd: 0.82, ph: 0.9 });
     allEnvMats.push(orbMat);
 
-    // 6. Warm Rose-Amber Glossy Capsule (mid-left)
-    const pillMat = makeGlossyMat(0xf43f5e, 0xe11d48, envMap, { emissiveIntensity: 0.28, metalness: 0.55, roughness: 0.12 });
+    // 6. Soft Plum-Rose Glossy Capsule (mid-left, deeper Z so it never glares behind table rows)
+    const pillMat = makeGlossyMat(0xbe185d, 0x9d174d, envMap, { emissiveIntensity: 0.16, metalness: 0.52, roughness: 0.18, envIntensity: 1.15 });
     const pillGeom = typeof THREE.CapsuleGeometry === 'function'
-      ? new THREE.CapsuleGeometry(0.36, 1.0, 12, 24)
-      : new THREE.CylinderGeometry(0.36, 0.36, 1.45, 24);
+      ? new THREE.CapsuleGeometry(0.32, 0.9, 12, 24)
+      : new THREE.CylinderGeometry(0.32, 0.32, 1.32, 24);
     const pill = new THREE.Mesh(pillGeom, pillMat);
-    pill.position.set(-1.3, -0.4, -2.2);
+    pill.position.set(-1.5, -0.4, -3.0);
     pill.rotation.z = 0.65;
     world.add(pill);
-    objects.push({ mesh: pill, bx: -1.3, by: -0.4, rx: 0.2, ry: 0.28, amp: 0.2, spd: 0.8, ph: 4.0 });
+    objects.push({ mesh: pill, bx: -1.5, by: -0.4, rx: 0.18, ry: 0.24, amp: 0.18, spd: 0.72, ph: 4.0 });
     allEnvMats.push(pillMat);
 
-    // 7. Emerald-Cyan Small Ring (bottom-center)
-    const ringMiniMat = makeGlossyMat(0x34d399, 0x10b981, envMap, { emissiveIntensity: 0.35, metalness: 0.65, roughness: 0.1 });
-    const ringMini = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.14, 16, 48), ringMiniMat);
-    ringMini.position.set(0.8, -3.0, -1.5);
+    // 7. Emerald-Teal Small Ring (bottom-center)
+    const ringMiniMat = makeGlossyMat(0x10b981, 0x047857, envMap, { emissiveIntensity: 0.2, metalness: 0.6, roughness: 0.15, envIntensity: 1.2 });
+    const ringMini = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.13, 16, 48), ringMiniMat);
+    ringMini.position.set(0.8, -3.0, -2.2);
     world.add(ringMini);
-    objects.push({ mesh: ringMini, bx: 0.8, by: -3.0, rx: -0.28, ry: 0.22, amp: 0.22, spd: 0.95, ph: 5.1 });
+    objects.push({ mesh: ringMini, bx: 0.8, by: -3.0, rx: -0.24, ry: 0.2, amp: 0.2, spd: 0.85, ph: 5.1 });
     allEnvMats.push(ringMiniMat);
 
     // 8. Soft Glowing Particles

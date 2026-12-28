@@ -974,19 +974,20 @@ body.privacy-mode .money-val {
    ===================================================================== */
 :root {
     --glass-blur: 20px;
-    --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.34) 100%);
-    --glass-bg-soft: rgba(255, 255, 255, 0.44);
-    --glass-border: rgba(255, 255, 255, 0.78);
-    --glass-shine: inset 0 1.5px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(15, 23, 42, 0.04);
-    --glass-shadow: 0 14px 36px -14px rgba(15, 23, 42, 0.12);
+    --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.80) 0%, rgba(248, 250, 252, 0.66) 100%);
+    --glass-bg-soft: rgba(255, 255, 255, 0.62);
+    --glass-border: rgba(255, 255, 255, 0.86);
+    --glass-shine: inset 0 1.5px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(15, 23, 42, 0.05);
+    --glass-shadow: 0 14px 36px -14px rgba(15, 23, 42, 0.13);
 }
 
 [data-theme="dark"] {
-    --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.082) 0%, rgba(255, 255, 255, 0.026) 100%);
-    --glass-bg-soft: rgba(255, 255, 255, 0.05);
-    --glass-border: rgba(255, 255, 255, 0.16);
-    --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
-    --glass-shadow: 0 18px 44px -16px rgba(0, 0, 0, 0.56);
+    --muted: #b6c4d8;
+    --glass-bg: linear-gradient(145deg, rgba(10, 15, 30, 0.74) 0%, rgba(12, 18, 36, 0.58) 100%);
+    --glass-bg-soft: rgba(15, 23, 42, 0.52);
+    --glass-border: rgba(255, 255, 255, 0.17);
+    --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+    --glass-shadow: 0 18px 44px -16px rgba(0, 0, 0, 0.62);
 }
 
 @media (max-width: 767.98px) {
@@ -995,17 +996,17 @@ body.privacy-mode .money-val {
 
 body {
     background:
-        radial-gradient(circle at 12% 14%, rgba(59, 130, 246, 0.24), transparent 46%),
-        radial-gradient(circle at 86% 20%, rgba(139, 92, 246, 0.22), transparent 44%),
-        radial-gradient(circle at 52% 86%, rgba(16, 185, 129, 0.20), transparent 50%),
+        radial-gradient(circle at 12% 14%, rgba(59, 130, 246, 0.22), transparent 46%),
+        radial-gradient(circle at 86% 20%, rgba(139, 92, 246, 0.20), transparent 44%),
+        radial-gradient(circle at 52% 86%, rgba(16, 185, 129, 0.18), transparent 50%),
         linear-gradient(145deg, #dbeafe 0%, #e0e7ff 50%, #d1fae5 100%) fixed;
 }
 
 [data-theme="dark"] body {
     background:
-        radial-gradient(circle at 12% 14%, rgba(37, 99, 235, 0.34), transparent 46%),
-        radial-gradient(circle at 86% 22%, rgba(124, 58, 237, 0.30), transparent 46%),
-        radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.24), transparent 50%),
+        radial-gradient(circle at 12% 14%, rgba(37, 99, 235, 0.30), transparent 46%),
+        radial-gradient(circle at 86% 22%, rgba(124, 58, 237, 0.26), transparent 46%),
+        radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.20), transparent 50%),
         linear-gradient(155deg, #040714 0%, #090e24 52%, #050a18 100%) fixed;
 }
 
@@ -1017,6 +1018,11 @@ body {
     z-index: 0;
     pointer-events: none;
     display: block;
+    opacity: 0.50;
+}
+
+[data-theme="dark"] .dash-3d-canvas {
+    opacity: 0.56;
 }
 
 .app-container {
@@ -1059,9 +1065,9 @@ body {
 }
 
 [data-theme="dark"] .hero-card {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.125) 0%, rgba(255, 255, 255, 0.038) 100%);
+    background: linear-gradient(135deg, rgba(12, 18, 36, 0.78) 0%, rgba(20, 30, 58, 0.62) 100%);
     border: 1px solid rgba(255, 255, 255, 0.22);
-    box-shadow: 0 26px 64px -20px rgba(0, 0, 0, 0.68), inset 0 1.5px 0 rgba(255, 255, 255, 0.38);
+    box-shadow: 0 26px 64px -20px rgba(0, 0, 0, 0.68), inset 0 1.5px 0 rgba(255, 255, 255, 0.36);
 }
 
 .hero-card::before {
