@@ -1,6 +1,6 @@
 // Finance.yeta.uz Service Worker v2
 // Fixes Chrome ERR_FAILED on 302 navigation redirects (e.g. / -> /login) and offline fallback.
-const CACHE_NAME = 'finance-yeta-v2';
+const CACHE_NAME = 'finance-yeta-v3';
 const STATIC_ASSETS = [
   '/manifest.json',
   '/icons/icon.svg'
@@ -36,10 +36,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Cache only static assets (CSS, JS, icons, manifest) with Stale-While-Revalidate
+  // Cache only static assets (CSS, JS, images, icons, manifest) with Stale-While-Revalidate
   const isStatic =
     url.pathname.startsWith('/css/') ||
     url.pathname.startsWith('/js/') ||
+    url.pathname.startsWith('/images/') ||
     url.pathname.startsWith('/icons/') ||
     url.pathname === '/manifest.json';
 

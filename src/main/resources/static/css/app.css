@@ -970,71 +970,82 @@ body.privacy-mode .money-val {
 }
 
 /* =====================================================================
-   APPLE iOS LIQUID GLASS — Full-Page Colorless 3D Crystal UI System
+   ULTRA-CRISP STUDIO 3D + APPLE iOS LIQUID GLASS UI SYSTEM
    ===================================================================== */
 :root {
-    --glass-blur: 20px;
-    --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.80) 0%, rgba(248, 250, 252, 0.66) 100%);
-    --glass-bg-soft: rgba(255, 255, 255, 0.62);
-    --glass-border: rgba(255, 255, 255, 0.86);
-    --glass-shine: inset 0 1.5px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(15, 23, 42, 0.05);
-    --glass-shadow: 0 14px 36px -14px rgba(15, 23, 42, 0.13);
+    --glass-blur: 18px;
+    --glass-bg: rgba(255, 255, 255, 0.84);
+    --glass-bg-soft: rgba(248, 250, 252, 0.86);
+    --glass-border: rgba(15, 23, 42, 0.08);
+    --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    --glass-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.09);
+    --dash-pattern: rgba(15, 23, 42, 0.045);
 }
 
 [data-theme="dark"] {
-    --muted: #b6c4d8;
-    --glass-bg: linear-gradient(145deg, rgba(10, 15, 30, 0.74) 0%, rgba(12, 18, 36, 0.58) 100%);
-    --glass-bg-soft: rgba(15, 23, 42, 0.52);
-    --glass-border: rgba(255, 255, 255, 0.17);
-    --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
-    --glass-shadow: 0 18px 44px -16px rgba(0, 0, 0, 0.62);
+    --muted: #9fb2c9;
+    --glass-bg: linear-gradient(155deg, rgba(16, 26, 46, 0.86) 0%, rgba(11, 19, 35, 0.78) 100%);
+    --glass-bg-soft: rgba(9, 16, 30, 0.66);
+    --glass-border: rgba(255, 255, 255, 0.11);
+    --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    --glass-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.52);
+    --dash-pattern: rgba(255, 255, 255, 0.045);
 }
 
 @media (max-width: 767.98px) {
-    :root { --glass-blur: 14px; }
+    :root { --glass-blur: 12px; }
 }
 
 body {
     background:
-        radial-gradient(circle at 12% 14%, rgba(59, 130, 246, 0.22), transparent 46%),
-        radial-gradient(circle at 86% 20%, rgba(139, 92, 246, 0.20), transparent 44%),
-        radial-gradient(circle at 52% 86%, rgba(16, 185, 129, 0.18), transparent 50%),
-        linear-gradient(145deg, #dbeafe 0%, #e0e7ff 50%, #d1fae5 100%) fixed;
+        radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.08) 0%, transparent 48%),
+        linear-gradient(165deg, #f4f7fc 0%, #eaf0fa 100%) fixed;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
 }
 
 [data-theme="dark"] body {
     background:
-        radial-gradient(circle at 12% 14%, rgba(37, 99, 235, 0.30), transparent 46%),
-        radial-gradient(circle at 86% 22%, rgba(124, 58, 237, 0.26), transparent 46%),
-        radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.20), transparent 50%),
-        linear-gradient(155deg, #040714 0%, #090e24 52%, #050a18 100%) fixed;
+        radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.14) 0%, transparent 48%),
+        radial-gradient(circle at 85% 92%, rgba(16, 185, 129, 0.10) 0%, transparent 45%),
+        linear-gradient(165deg, #0b1628 0%, #091120 55%, #0b1a2c 100%) fixed;
 }
 
-.dash-3d-canvas {
+/* Crisp Subtle Vector Background Pattern (Zero Blur, Retina Sharp) */
+.dash-bg-pattern {
     position: fixed;
     inset: 0;
-    width: 100%;
-    height: 100%;
     z-index: 0;
     pointer-events: none;
-    display: block;
-    opacity: 0.50;
+    overflow: hidden;
+    color: var(--dash-pattern);
+    contain: strict;
 }
 
-[data-theme="dark"] .dash-3d-canvas {
-    opacity: 0.56;
+.dash-bg-pattern svg {
+    position: absolute;
+    width: 32px;
+    height: 32px;
 }
+
+.dash-bg-pattern .dp1 { top: 9%; left: 6%; transform: rotate(-16deg); }
+.dash-bg-pattern .dp2 { top: 15%; right: 8%; transform: rotate(18deg); }
+.dash-bg-pattern .dp3 { top: 38%; left: 4%; transform: rotate(12deg); }
+.dash-bg-pattern .dp4 { top: 48%; right: 5%; transform: rotate(-20deg); }
+.dash-bg-pattern .dp5 { top: 72%; left: 9%; transform: rotate(-10deg); }
+.dash-bg-pattern .dp6 { bottom: 12%; right: 10%; transform: rotate(22deg); }
 
 .app-container {
     position: relative;
     z-index: 2;
 }
 
-/* Liquid Glass Topbar */
+/* Crisp Liquid Glass Topbar */
 .topbar {
     background: var(--glass-bg);
-    backdrop-filter: blur(var(--glass-blur)) saturate(175%);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(175%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
     border-bottom: 1px solid var(--glass-border);
     box-shadow: var(--glass-shine);
 }
@@ -1042,55 +1053,83 @@ body {
 .icon-btn, .pill-btn {
     background: var(--glass-bg-soft);
     border: 1px solid var(--glass-border);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
 }
 
-/* Liquid Glass Period & Month Controls */
 .period-pills, .month-nav {
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
-    backdrop-filter: blur(var(--glass-blur)) saturate(165%);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(165%);
     box-shadow: var(--glass-shadow), var(--glass-shine);
 }
 
-/* Liquid Glass Hero Balance Card (Colorless Smoked Crystal Glass) */
+/* Studio 3D Hero Balance Card */
 .hero-card {
-    background: linear-gradient(135deg, rgba(15, 23, 42, 0.72) 0%, rgba(30, 41, 59, 0.58) 100%);
-    backdrop-filter: blur(22px) saturate(175%);
-    -webkit-backdrop-filter: blur(22px) saturate(175%);
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    box-shadow: 0 24px 56px -18px rgba(0, 0, 0, 0.45), inset 0 1.5px 0 rgba(255, 255, 255, 0.36);
+    background: linear-gradient(135deg, #0d1b34 0%, #142b52 55%, #163b6b 100%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 22px 52px -18px rgba(8, 17, 34, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 
 [data-theme="dark"] .hero-card {
-    background: linear-gradient(135deg, rgba(12, 18, 36, 0.78) 0%, rgba(20, 30, 58, 0.62) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    box-shadow: 0 26px 64px -20px rgba(0, 0, 0, 0.68), inset 0 1.5px 0 rgba(255, 255, 255, 0.36);
+    background: linear-gradient(135deg, rgba(16, 30, 58, 0.94) 0%, rgba(15, 39, 74, 0.9) 55%, rgba(13, 52, 82, 0.88) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 24px 56px -18px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .hero-card::before {
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.2), transparent 68%);
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.24), transparent 68%);
 }
 
 .hero-card::after {
-    background: radial-gradient(circle, rgba(226, 232, 240, 0.14), transparent 68%);
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.18), transparent 68%);
 }
 
 .hero-badge {
     background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
-/* Liquid Glass Cards & Panels */
+/* Ultra-Sharp 4K Studio 3D Floating Emblem inside Hero Card */
+.hero-3d-emblem {
+    position: absolute;
+    right: 22px;
+    top: 14px;
+    width: 112px;
+    height: 112px;
+    object-fit: contain;
+    z-index: 1;
+    pointer-events: none;
+    user-select: none;
+    filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.35));
+    opacity: 0.96;
+}
+
+@media (max-width: 767.98px) {
+    .hero-3d-emblem {
+        width: 78px;
+        height: 78px;
+        right: 14px;
+        top: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .hero-3d-emblem {
+        animation: dashFloat3d 5.6s ease-in-out infinite;
+    }
+}
+
+@keyframes dashFloat3d {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    50% { transform: translate3d(0, -7px, 0) rotate(2.5deg); }
+}
+
+/* Razor-Sharp Liquid Glass Cards & Panels */
 .wallet-card,
 .kpi-card,
 .panel {
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
-    backdrop-filter: blur(var(--glass-blur)) saturate(165%);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(165%);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
     box-shadow: var(--glass-shadow), var(--glass-shine);
     contain: layout style;
 }
@@ -1098,7 +1137,7 @@ body {
 .wallet-card:hover,
 .kpi-card:hover {
     transform: translateY(-2px);
-    border-color: rgba(255, 255, 255, 0.32);
+    border-color: rgba(56, 189, 248, 0.32);
 }
 
 .budget-item,
@@ -1117,21 +1156,21 @@ body {
     background: var(--glass-bg-soft);
 }
 
-/* Liquid Glass Modals & Dropdowns */
+/* Crisp Modals & Dropdowns */
 .modal-content,
 .dropdown-menu {
-    background: rgba(255, 255, 255, 0.78) !important;
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.85) !important;
-    box-shadow: 0 28px 70px -18px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    background: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(15, 23, 42, 0.1) !important;
+    box-shadow: 0 24px 64px -18px rgba(15, 23, 42, 0.22);
 }
 
 [data-theme="dark"] .modal-content,
 [data-theme="dark"] .dropdown-menu {
-    background: rgba(15, 21, 35, 0.76) !important;
-    border: 1px solid rgba(255, 255, 255, 0.18) !important;
-    box-shadow: 0 30px 76px -18px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    background: rgba(13, 22, 39, 0.94) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    box-shadow: 0 28px 70px -18px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 /* Floating iPhone Liquid Glass Bottom Dock (Mobile) */
@@ -1142,10 +1181,11 @@ body {
     border-radius: 24px;
     padding: 8px 10px;
     background: var(--glass-bg);
-    backdrop-filter: blur(18px) saturate(185%);
-    -webkit-backdrop-filter: blur(18px) saturate(185%);
+    backdrop-filter: blur(18px) saturate(165%);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
     border: 1px solid var(--glass-border);
-    box-shadow: 0 18px 42px -10px rgba(0, 0, 0, 0.36), var(--glass-shine);
+    box-shadow: 0 16px 38px -10px rgba(0, 0, 0, 0.42), var(--glass-shine);
 }
+
 
 

@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#040711">
+    <meta name="theme-color" content="#091120">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+    <link rel="preload" as="image" href="/images/hero-login-3d.webp" fetchpriority="high" type="image/webp">
     <title>Kirish — Finance.yeta.uz</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="/css/auth-3d.css?v=5">
+    <link rel="stylesheet" href="/css/auth-3d.css?v=6">
 
     <script>
         (function () {
@@ -25,15 +25,19 @@
 </head>
 <body>
 
-    <!-- Instant 0ms GPU Aura Backdrop -->
-    <div class="aura-layer" aria-hidden="true">
-        <div class="aura-orb orb-1"></div>
-        <div class="aura-orb orb-2"></div>
-        <div class="aura-orb orb-3"></div>
+    <!-- Ultra-Crisp Subtle Fintech Vector Pattern (Retina Sharp, Zero Lag) -->
+    <div class="bg-pattern" aria-hidden="true">
+        <svg class="p1" viewBox="0 0 24 24" fill="currentColor"><path d="M21 7H5a2 2 0 0 1 0-4h14v2H5v2h16a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a1 1 0 0 1 1 1v2h1a1 1 0 0 1 0 1zm-3 6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>
+        <svg class="p2" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v10m3-7.5c0-1.1-1.3-2-3-2s-3 .9-3 2 1.3 2 3 2 3 .9 3 2-1.3 2-3 2-3-.9-3-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="p3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+        <svg class="p4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <svg class="p5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2L14.8 8.5L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.5L12 2Z"/></svg>
+        <svg class="p6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l7 4v5c0 4.5-3 8.2-7 9-4-.8-7-4.5-7-9V7l7-4z"/></svg>
+        <svg class="p7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>
+        <svg class="p8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        <svg class="p9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <svg class="p10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/></svg>
     </div>
-
-    <!-- Real-Time Interactive Colorless Liquid Glass 3D Scene -->
-    <canvas id="auth3dCanvas" aria-hidden="true"></canvas>
 
     <!-- Top Floating Bar -->
     <header class="auth-topbar">
@@ -42,25 +46,32 @@
             <span class="top-brand-name">Finance</span>
             <span class="top-brand-badge">yeta.uz</span>
         </a>
-        <div class="top-controls">
-            <button type="button" class="ctrl-btn icon-only" id="themeBtn" onclick="toggleAuthTheme()" aria-label="Tun/Kun rejimi" title="Tun/Kun rejimi">
-                <i class="bi bi-sun-fill" id="themeIcon"></i>
-            </button>
-        </div>
+        <button type="button" class="ctrl-btn" id="themeBtn" onclick="toggleAuthTheme()" aria-label="Tun/Kun rejimi" title="Tun/Kun rejimi">
+            <i class="bi bi-sun-fill" id="themeIcon"></i>
+        </button>
     </header>
 
-    <!-- Main Split Showcase + Liquid Glass Login Form -->
+    <!-- Main Studio 3D Showcase + Liquid Glass Login Card -->
     <main class="auth-shell">
-        <section class="hero-showcase" aria-label="Finance.yeta.uz imkoniyatlari">
-            <div class="showcase-eyebrow">
-                <i class="bi bi-stars"></i>
-                <span>Gemini AI • Telegram Bot • Aqlli Moliya</span>
+        <section class="studio-hero-stage" aria-label="Finance.yeta.uz">
+            <div class="hero-3d-frame" id="heroTilt">
+                <div class="hero-3d-glow" aria-hidden="true"></div>
+                <img src="/images/hero-login-3d.webp"
+                     alt="Finance.yeta.uz aqlli hamyon"
+                     class="hero-3d-img"
+                     width="640" height="640"
+                     fetchpriority="high"
+                     decoding="async">
             </div>
 
-            <div class="showcase-bottom">
+            <div class="showcase-copy">
+                <div class="showcase-eyebrow">
+                    <i class="bi bi-stars"></i>
+                    <span>Gemini AI • Telegram Bot • Aqlli Moliya</span>
+                </div>
                 <h1 class="showcase-title">
                     Shaxsiy moliyangiz —<br>
-                    <span class="grad-text">yangi avlod nazoratida</span>
+                    <span class="grad-text">har doim nazoratda</span>
                 </h1>
                 <p class="showcase-desc">
                     Ovozli xabar va chek rasmi orqali 2 soniyada xarajat yozing, hamyonlaringizni UZS va USD da kuzating hamda Gemini AI maslahatlarini oling.
@@ -74,10 +85,7 @@
             </div>
         </section>
 
-        <!-- Mobile unobstructed 3D stage window -->
-        <div class="mobile-3d-peek" aria-hidden="true"></div>
-
-        <!-- Right Liquid Glass Auth Card -->
+        <!-- Liquid Glass Login Card -->
         <section class="auth-card-wrap">
             <div class="auth-card">
                 <nav class="mode-tabs" aria-label="Kirish va ro'yxatdan o'tish">
@@ -152,9 +160,6 @@
         </section>
     </main>
 
-    <!-- Non-blocking deferred Three.js + Liquid Glass 3D Engine -->
-    <script defer src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-    <script defer src="/js/finance-3d.js?v=4"></script>
     <script>
         function syncThemeIcon() {
             var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -169,7 +174,6 @@
             document.documentElement.setAttribute('data-theme', next);
             localStorage.setItem('ft_theme', next);
             syncThemeIcon();
-            if (window.Finance3D) window.Finance3D.setTheme(next);
         }
 
         function togglePw(id, btn) {
@@ -184,6 +188,18 @@
             }
         }
 
+        // Subtle interactive 3D tilt on desktop pointer move (0% lag GPU transform)
+        (function () {
+            if (window.innerWidth < 992 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            var frame = document.getElementById('heroTilt');
+            if (!frame) return;
+            window.addEventListener('pointermove', function (e) {
+                var rx = ((e.clientY / window.innerHeight) - 0.5) * -14;
+                var ry = ((e.clientX / window.innerWidth) - 0.5) * 16;
+                frame.style.transform = 'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
+            }, { passive: true });
+        })();
+
         document.getElementById('loginForm').addEventListener('submit', function () {
             var btn = document.getElementById('loginSubmitBtn');
             btn.classList.add('loading');
@@ -191,14 +207,7 @@
             btn.querySelector('.btn-label').textContent = 'Kirilmoqda...';
         });
 
-        // Boot 3D after initial paint so form is 100% instant
         window.addEventListener('load', function () {
-            if (window.Finance3D && typeof THREE !== 'undefined') {
-                requestAnimationFrame(function () {
-                    window.Finance3D.initAuthScene('auth3dCanvas', { accent: 'blue' });
-                });
-            }
-            // Upgrade any old Service Worker v1 immediately to v2 (prevents ERR_FAILED)
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(function () {});
             }
